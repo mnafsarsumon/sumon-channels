@@ -212,7 +212,7 @@
     <div class="bili-copy">
       <h2><span class="en">Bilibili</span>-তেও আমরা আছি</h2>
       <p>আমাদের ভিডিও <span class="en">Bilibili</span>-তেও পাবেন — Follow করে রাখুন।</p>
-      <a class="btn bili" data-ch="bilibili" data-action="bili" href="https://space.bilibili.com/3747567995193515">
+      <a class="btn bili" data-ch="bilibili" data-action="bili" href="https://space.bilibili.com/3747567995193515" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3.3 15 6.1a1 1 0 0 1-1.4 0L10.8 3.3a1 1 0 1 0-1.4 1.4l1.8 1.8H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-8a3 3 0 0 0-3-3h-2.6l1.8-1.8a1 1 0 1 0-1.4-1.4ZM8.5 15.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm7 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
         <span class="btn-label">Bilibili-তে Follow করুন</span>
       </a>
@@ -280,11 +280,11 @@ var DONE_LABELS = {
 
 function btnHTML(chId, action, cls, href, icon, label){
   var done = !!doneBtns[chId + ':' + action];
-  /* Plain same-tab link on purpose: target=_blank is blocked in in-app
-     webviews (Facebook/Messenger), so buttons must navigate in place.
+  /* Open in a new tab so the hub stays open behind the destination.
+     The owner asked for direct new-tab redirects on every button.
      The click handler only marks the button done; default navigation runs. */
   return '<a class="btn ' + cls + (done ? ' done' : '') + '" data-ch="' + chId +
-    '" data-action="' + action + '" href="' + href + '">' + icon +
+    '" data-action="' + action + '" href="' + href + '" target="_blank" rel="noopener noreferrer">' + icon +
     '<span class="btn-label">' + (done ? DONE_LABELS[action] : label) + '</span></a>';
 }
 
