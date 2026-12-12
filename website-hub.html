@@ -232,12 +232,12 @@ SITES.forEach(function(site){
   card.className = 'card';
   card.id = 'card-' + site.id;
   card.style.setProperty('--c', site.color);
-  /* Plain same-tab links on purpose: target=_blank is blocked in in-app
-     webviews (Facebook/Messenger), so clicking must navigate in place.
+  /* Open in a new tab so the hub stays open behind the destination.
+     The owner asked for direct new-tab redirects on every button.
      The click handler only marks the button done; default navigation runs. */
   card.innerHTML =
     '<div class="card-top"></div><div class="card-body">' +
-      '<a class="head" data-site="' + site.id + '" href="' + site.url + '" aria-label="' + site.en + ' ওয়েবসাইট খুলুন">' +
+      '<a class="head" data-site="' + site.id + '" href="' + site.url + '" target="_blank" rel="noopener noreferrer" aria-label="' + site.en + ' ওয়েবসাইট খুলুন">' +
         '<span class="logo" aria-hidden="true">' +
           (site.logo ? '<img class="' + (site.logoClass || '') + '" src="' + site.logo + '" alt="">' : site.letter) +
         '</span>' +
@@ -247,7 +247,7 @@ SITES.forEach(function(site){
       '<p class="subject">' + site.subject + '</p>' +
       '<span class="done-tag">✓ খোলা হয়েছে — ধন্যবাদ!</span>' +
       '<div class="btns">' +
-        '<a class="btn" data-site="' + site.id + '" href="' + site.url + '">' + GLOBE_ICON +
+        '<a class="btn" data-site="' + site.id + '" href="' + site.url + '" target="_blank" rel="noopener noreferrer">' + GLOBE_ICON +
         '<span class="btn-label">' + site.cta + '</span></a>' +
       '</div>' +
     '</div>';
