@@ -361,7 +361,7 @@ document.addEventListener('click', function(e){
   function playWithSound(){
     started = true;
     video.loop = false;
-    video.muted = false;
+    video.muted = false; video.removeAttribute('muted');
     video.volume = 1;
     setPlayingUI();
     try { video.currentTime = 0; } catch(e){}
@@ -375,7 +375,7 @@ document.addEventListener('click', function(e){
   function toggle(){
     if (!started || video.ended){ playWithSound(); return; }
     if (video.paused){
-      video.muted = false;
+      video.muted = false; video.removeAttribute('muted');
       setPlayingUI();
       var p = video.play();
       if (p && p.catch) p.catch(function(){
