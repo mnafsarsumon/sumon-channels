@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo · Banner · Intro/Outro Bank — PromoSiBD</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Century Gothic","Hind Siliguri",sans-serif;background:#0f172a;color:#fff}
+header{padding:26px 16px 6px;text-align:center}h1{margin:0;font-size:27px}.sub{opacity:.85;margin-top:6px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:18px;max-width:1050px;margin:auto}
+.card{border-radius:18px;padding:18px;min-height:150px}.card h2{margin:0 0 10px;font-size:21px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid rgba(255,255,255,.25);font-size:15px}
+.ok{font-weight:700}.miss{opacity:.75}.note{max-width:1050px;margin:0 auto;padding:0 18px 8px;color:#fde68a;line-height:1.6}
+.c1{background:linear-gradient(135deg,#f97316,#db2777)}.c2{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+.c3{background:linear-gradient(135deg,#16a34a,#65a30d)}.c4{background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.c5{background:linear-gradient(135deg,#0891b2,#2563eb)}.c6{background:linear-gradient(135deg,#dc2626,#f97316)}
+footer{text-align:center;padding:18px;opacity:.8}a{color:#fff}
+</style></head><body>
+<header><h1>🎨 Logo · Banner · Intro/Outro Bank</h1>
+<div class="sub">Channel-wise asset অবস্থা — 15 Dec 2026 যাচাই করা<br>✓ = ফাইল আছে · — = এখনো নেই, বানাতে হবে</div></header>
+<div class="grid" id="grid"></div>
+<p class="note">⚠️ E-medicare বন্ধ — এই bank-এ রাখা হয়নি। Gurugriha, Rosoi Ghor আর AI School-এর logo/banner/intro/outro এখনো পাওয়া যায়নি। ফাইলগুলো repo-তে উঠলেই প্রতিটা ✓-তে download link বসবে — এখন ভুয়া link দেওয়া হয়নি।</p>
+<p class="note"><a href="resources.html">← Resource Bank-এ ফিরুন</a></p>
+<footer>Product of PromoSiBD</footer>
+<script>
+const data=[
+["Kintu | কিন্তু",1,0,1,1],["Gatok | গাতক",1,0,1,0],["Kobiyal | কবিয়াল",1,1,0,0],
+["BabuTV | বাবু টিভি",1,1,1,0],["Tipponi | টিপ্পনী",1,1,1,1],["Goppobazz | গপ্পবাজ",1,1,0,0],
+["Muslima | মুসলিমা",1,1,0,0],["Khamare | খামারে",1,1,0,0],["Jibon Japon | জীবন যাপন",1,1,0,0],
+["Rupshinger | রুপ সিঙ্গার",1,0,0,0],["Gurugriha | গুরুগৃহ",0,0,0,0],["Rosoi Ghor | রসুই ঘর",0,0,0,0],
+["AI School",0,0,0,0]];
+const labels=["Logo","Banner","Intro","Outro"];
+document.getElementById('grid').innerHTML=data.map((d,i)=>
+`<div class="card c${i%6+1}"><h2>${d[0]}</h2>`+
+labels.map((l,j)=>`<div class="row"><span>${l}</span><span class="${d[j+1]?'ok':'miss'}">${d[j+1]?'✓ আছে':'— নেই'}</span></div>`).join('')+
+`</div>`).join('');
+</script></body></html>
