@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Protocol Checker — Standard Protocol Validation — Product of PromoSiBD</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20fill%3D%22%237b1fa2%22%20d%3D%22M50%204%2088%2016v28c0%2026-16%2042-38%2052C28%2086%2012%2070%2012%2044V16Z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M42%2068%2024%2050l7-7%2011%2011%2027-27%207%207Z%22/%3E%3C/svg%3E">
 <meta name="description" content="Content standard protocol মেনে বানানো হয়েছে কিনা check করুন — সব mandatory element থাকলে PASS, না থাকলে FAIL report।">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Century Gothic','Hind Siliguri','Noto Sans Bengali',sans-serif;background:linear-gradient(160deg,#2a0a4a,#7b1fa2 45%,#0d3b2e);color:#17202a;padding:14px}
@@ -60,12 +61,13 @@ footer{text-align:center;color:#fff;padding:16px;font-weight:700}:root{--line:#d
 .protocol-group.final h3{background:linear-gradient(90deg,#00897b,#1769ff)}
 .desc-box{margin-top:14px;border:2px solid #d9c8ff;border-radius:16px;padding:14px;background:#fff}
 .desc-box pre{max-height:300px;overflow:auto;font-size:13px}
+.float-validate{position:fixed;right:14px;bottom:18px;z-index:9999;background:#0a7d42;color:#fff;border:3px solid #fff;border-radius:999px;padding:14px 18px;font-weight:900;font-size:16px;box-shadow:0 10px 28px rgba(0,0,0,.35);cursor:pointer}.float-validate:active{transform:scale(.97)}@media(max-width:600px){.float-validate{right:10px;bottom:12px;padding:13px 15px;font-size:15px}}
 </style></head><body><div class="wrap">
 <header class="intro"><div class="logo" aria-label="Protocol Checker logo"><svg viewBox="0 0 100 100" role="img"><path fill="#7b1fa2" d="M50 4 88 16v28c0 26-16 42-38 52C28 86 12 70 12 44V16Z"/><path fill="#fff" d="M42 68 24 50l7-7 11 11 27-27 7 7Z"/></svg></div><h1>Protocol Checker</h1><div style="font-weight:800">Standard Protocol Validation</div><div class="prod">Product of PromoSiBD</div>
 <p>আলাদা app — লাগলে আলাদা করে নেওয়া ও দেওয়া যাবে। Submitted content protocol মেনে বানানো হয়েছে কিনা check করুন।</p></header>
 <div class="card result-full protocol-card" id="protocolCard">
 <div class="protocol-head"><h2>✅ Standard Protocol Validation</h2><span class="protocol-badge">আমাদের standard · অন্যরাও ব্যবহার করতে পারবে</span></div>
-<p class="hint">Submitted content protocol মেনে বানানো হয়েছে কিনা এখানে check হবে। <b>সব mandatory element থাকলে Validation PASS</b>, একটা বাদ থাকলেও <b>FAIL</b> এবং report-এ missing element-এর নাম আসবে। Review 1, 2, 3 রাখা ভালো, কিন্তু <b>mandatory নয়</b> — না থাকলে validation fail হবে না।</p>
+<p class="hint">Submitted content protocol মেনে বানানো হয়েছে কিনা এখানে check হবে। <b>24টি mandatory element সব থাকলে Validation PASS</b>, একটা বাদ থাকলেও <b>FAIL</b> এবং report-এ missing element-এর নাম আসবে। Review 1, 2, 3 রাখা ভালো, কিন্তু <b>mandatory নয়</b> — না থাকলে validation fail হবে না।</p>
 <div class="filebox upload-holder protocol-upload" id="protocolUploadHolder">
 <label>🎬 Submitted content video এখানে drag &amp; drop করুন, অথবা click করে বেছে নিন</label>
 <input id="protocolFile" type="file" accept="video/*">
@@ -159,6 +161,7 @@ Core hashtag: Gatok #GatokStudio #গাটক #BanglaFolkSong · Kobiyal #Kobiy
 <pre class="protocol-report" id="protocolReport" hidden></pre>
 <div class="protocol-note">🔎 <b>সৎ সীমা:</b> এই browser version file-এর ratio/duration নিজে detect করে; ticket, verdict, intro, subtitle, lip-sync, logo ও sound-এর মতো element creator-এর tick/evidence দিয়ে confirm হয়। Backend/AI Vision connect হলে frame ও sound থেকে আরও element auto-check করা যাবে — তখনো যা detect করা যাবে না, app তা detect হয়েছে বলে দাবি করবে না।</div>
 </div>
+<button type="button" class="float-validate" id="protocolFloatBtn">✅ Validation</button>
 <footer>Protocol Checker · Standard Protocol Validation · Product of PromoSiBD</footer>
 </div><script>
 /* Standard Protocol Validation (Sumon, 15 Dec 2026): mandatory pass/fail,
@@ -306,6 +309,7 @@ Core hashtag: Gatok #GatokStudio #গাটক #BanglaFolkSong · Kobiyal #Kobiy
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){descBtn.textContent='✅ Copy হয়েছে';});
   });
   document.getElementById('protocolValidateBtn').addEventListener('click',validate);
+  var floatBtn=document.getElementById('protocolFloatBtn');if(floatBtn)floatBtn.addEventListener('click',function(){validate();document.getElementById('protocolResult').scrollIntoView({behavior:'smooth',block:'center'});});
   document.getElementById('protocolCopyBtn').addEventListener('click',function(){
     if(!lastReport)validate();
     function done(){result.textContent+=' · 📋 Report copy হয়েছে';}
