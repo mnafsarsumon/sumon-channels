@@ -22,9 +22,10 @@
 #usageDash.drawerOpen{display:block;position:fixed;right:12px;top:76px;z-index:1001;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 96px);overflow:auto;margin:0;border:3px solid #f59e0b;box-shadow:0 18px 50px rgba(0,0,0,.65)}
 #usageClose{float:right;background:#dc2626!important;color:#fff;font-size:16px}
 @media(max-width:640px){#usageFab{top:auto;bottom:18px;right:12px;transform:none;writing-mode:horizontal-tb;border:3px solid #fde68a;border-radius:999px;padding:14px 18px;font-size:15px}#usageDash.drawerOpen{right:8px;top:64px;width:calc(100vw - 16px);max-height:calc(100vh - 84px)}.openBtn{flex:1 1 160px}}
+#goCheck{margin:8px 4px;padding:12px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#16a34a,#059669);color:#fff;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 4px 14px rgba(22,163,74,.45)}#gmailNote{margin:6px 4px;padding:8px 12px;border-radius:10px;border:2px solid #7c3aed;width:min(340px,90%);background:#fff;color:#1e1b4b;font-weight:600}.dateF{padding:8px;border-radius:8px;border:0;margin:4px;font-weight:700}
 </style><div id="agentBar"><b>👤 আমি কে? (agent select করুন, তারপর tool-এর সবুজ ▶ OPEN button চাপুন — log হবে)</b><br>
 <button class="agentPill" data-agent="Sumon">সুমন</button><button class="agentPill" data-agent="Nil">নীল</button><button class="agentPill" data-agent="Akash">আকাশ</button><button class="agentPill" data-agent="Moni">মনি</button><button class="agentPill" data-agent="Mukta">মুক্তা</button>
-<input id="workNote" placeholder="কাজ / ticket (optional, যেমন T-131 Kathbirali)">
+<input id="workNote" placeholder="কি বানিয়েছে / কাজ / ticket (যেমন T-131 Kathbirali)"><input id="gmailNote" type="email" placeholder="কোন Gmail দিয়ে use করেছে"><button id="goCheck" type="button">▶ GO CHECK — Report দেখুন</button>
 <span id="agentMsg" class="usageNote"></span></div>
 <div class="btns"><button class="on" onclick="filterCat(this,'')">সব (153)</button><button onclick="filterCat(this,'🖼️ Image')">🖼️ Image (35)</button><button onclick="filterCat(this,'🎬 Video')">🎬 Video (41)</button><button onclick="filterCat(this,'🎙️ Voice')">🎙️ Voice (15)</button><button onclick="filterCat(this,'🎵 Sound / Music')">🎵 Sound / Music (15)</button><button onclick="filterCat(this,'🎞️ Animation')">🎞️ Animation (15)</button><button onclick="filterCat(this,'✍️ Script')">✍️ Script (18)</button><button onclick="filterCat(this,'💬 Prompt')">💬 Prompt (4)</button><button onclick="filterCat(this,'✂️ Editing')">✂️ Editing (15)</button><button onclick="filterCat(this,'🧰 Utility')">🧰 Utility (32)</button><button onclick="filterCat(this,'🏪 Business')">🏪 Business (24)</button><button onclick="filterCat(this,'🔌 Plugin')">🔌 Plugin (12)</button></div>
 <div class="btns"><button class="on" onclick="filterSound(this,'')">🔊🔇 সব</button><button onclick="filterSound(this,'🔊 With Voice/Music')">🔊 With Voice/Music</button><button onclick="filterSound(this,'🔇 Without Voice/Music')">🔇 Without Voice/Music</button></div>
@@ -33,7 +34,7 @@
 <button id="usageFab" type="button" aria-controls="usageDash" aria-expanded="false">📊 Super Admin — Tool Usage</button>
 <details id="usageDash"><summary>📊 Super Admin — Tool Usage (শুধু Sumon / Nil)</summary><button id="usageClose" type="button">✕ বন্ধ করুন</button>
 <p class="usageNote">কে কোন tool কতবার খুলেছে, শেষ কবে, কোন কাজে — এখানে দেখা যাবে। Note: public page-এ identity এখন self-selected; Google login বসলে verified হবে।</p>
-<button id="usageRefresh">↻ Refresh</button><button id="usageCsv">⬇️ Export CSV</button><span id="usageStatus"></span>
+<label>তারিখ থেকে <input class="dateF" id="dateFrom" type="date"></label><label>তারিখ পর্যন্ত <input class="dateF" id="dateTo" type="date"></label><button id="usageRefresh">↻ Refresh</button><button id="usageCsv">⬇️ Export CSV</button><span id="usageStatus"></span>
 <div id="usageSummary"></div><h3>Recent log</h3><div id="usageRecent"></div></details><div id="noResult">কোনো tool পাওয়া যায়নি — অন্য শব্দে খুঁজুন বা filter clear করুন।</div><script>
 let cat='',snd='',flt={download:'',free:'',ai:''};
 const SYN={'ভিডিও':'video','ছবি':'image','ইমেজ':'image','গান':'music','সাউন্ড':'sound','শব্দ':'sound','মিউজিক':'music','কণ্ঠ':'voice','ভয়েস':'voice','অ্যানিমেশন':'animation','কার্টুন':'animation','এডিট':'editing','এডিটিং':'editing','লেখা':'script','স্ক্রিপ্ট':'script','ব্যবসা':'business','ডাউনলোড':'download','ফ্রি':'free'};
@@ -63,15 +64,15 @@ apply();
 (function(){
 var APIKEY="AIzaSyCXUAd-84SbqqyszFazqXFoOWuWZJaxaJ0",PROJECT="task-handler-cdd5f";
 var AGENT_KEY="toolsBankAgent",QUEUE_KEY="toolsUsageQueue",LOCAL_KEY="toolsUsageLocal";
-var agent=localStorage.getItem(AGENT_KEY)||"";
+var agent=localStorage.getItem(AGENT_KEY)||"";var GMAILS={Sumon:"mnafsarsumon@gmail.com",Nil:"promosibd@gmail.com",Akash:"grihosto@gmail.com",Moni:"eshikash@gmail.com",Mukta:"bokabaksho.bangla@gmail.com"};
 function $(id){return document.getElementById(id)}
-function paint(){document.querySelectorAll(".agentPill").forEach(function(b){b.classList.toggle("on",b.dataset.agent===agent)});$("agentMsg").textContent=agent?("✓ "+agent+" হিসেবে log হবে"):"⚠️ agent select না করলে log হবে না";}
-document.querySelectorAll(".agentPill").forEach(function(b){b.addEventListener("click",function(){agent=b.dataset.agent;localStorage.setItem(AGENT_KEY,agent);paint();});});
+function paint(){var g=$("gmailNote");if(g&&agent&&!g.value)g.value=GMAILS[agent]||"";document.querySelectorAll(".agentPill").forEach(function(b){b.classList.toggle("on",b.dataset.agent===agent)});$("agentMsg").textContent=agent?("✓ "+agent+" হিসেবে log হবে"):"⚠️ agent select না করলে log হবে না";}
+document.querySelectorAll(".agentPill").forEach(function(b){b.addEventListener("click",function(){agent=b.dataset.agent;localStorage.setItem(AGENT_KEY,agent);$("gmailNote").value=GMAILS[agent]||"";paint();});});
 paint();
 function queue(){try{return JSON.parse(localStorage.getItem(QUEUE_KEY)||"[]")}catch(e){return[]}}
 function setQueue(q){localStorage.setItem(QUEUE_KEY,JSON.stringify(q))}
 function localLog(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]")}catch(e){return[]}}
-function fields(e){return{fields:{agent:{stringValue:e.agent},tool:{stringValue:e.tool},category:{stringValue:e.category},work:{stringValue:e.work||""},url:{stringValue:e.url||""},ts:{timestampValue:new Date(e.time).toISOString()},timeMs:{integerValue:String(e.time)}}}}
+function fields(e){return{fields:{agent:{stringValue:e.agent},tool:{stringValue:e.tool},category:{stringValue:e.category},work:{stringValue:e.work||""},gmail:{stringValue:e.gmail||""},url:{stringValue:e.url||""},ts:{timestampValue:new Date(e.time).toISOString()},timeMs:{integerValue:String(e.time)}}}}
 function post(e){return fetch("https://firestore.googleapis.com/v1/projects/"+PROJECT+"/databases/(default)/documents/toolsUsage?key="+APIKEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(fields(e))}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});}
 function flush(){var q=queue();if(!q.length)return;post(q[0]).then(function(){q.shift();setQueue(q);flush();}).catch(function(){});}
 window.addEventListener("online",flush);flush();
@@ -79,23 +80,26 @@ document.addEventListener("click",function(ev){
  var a=ev.target.closest?ev.target.closest(".card a[href]"):null;if(!a)return;
  var card=a.closest(".card");var tool=(card.querySelector("h3")||{}).textContent||a.href;
  if(!agent){$("agentMsg").textContent="⚠️ আগে উপরে agent select করুন";return;}
- var e={agent:agent,tool:tool.trim(),category:card.dataset.group||"",work:($("workNote").value||"").trim(),url:a.href,time:Date.now()};
+ var e={agent:agent,tool:tool.trim(),category:card.dataset.group||"",work:($("workNote").value||"").trim(),gmail:($("gmailNote").value||GMAILS[agent]||"").trim(),url:a.href,time:Date.now()};
  var l=localLog();l.push(e);localStorage.setItem(LOCAL_KEY,JSON.stringify(l.slice(-500)));
  var q=queue();q.push(e);setQueue(q);flush();
 },true);
 function parseDoc(d){var f=d.fields||{};function v(k){return f[k]?(f[k].stringValue||f[k].timestampValue||f[k].integerValue||""):""}
- return{agent:v("agent"),tool:v("tool"),category:v("category"),work:v("work"),url:v("url"),time:Number(v("timeMs"))||Date.parse(v("ts"))||0};}
+ return{agent:v("agent"),tool:v("tool"),category:v("category"),work:v("work"),gmail:v("gmail"),url:v("url"),time:Number(v("timeMs"))||Date.parse(v("ts"))||0};}
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var current=[];
 function render(rows){
- current=rows.slice().sort(function(a,b){return b.time-a.time});
+ var from=$("dateFrom").value?new Date($("dateFrom").value+"T00:00:00").getTime():0;
+ var to=$("dateTo").value?new Date($("dateTo").value+"T23:59:59").getTime():Infinity;
+ current=rows.filter(function(e){return(!agent||e.agent===agent)&&e.time>=from&&e.time<=to}).slice().sort(function(a,b){return b.time-a.time});
+ if(!current.length){$("usageSummary").innerHTML="<p>⚠️ "+esc(agent||"সবাই")+" — এই তারিখে কোনো log নেই। Tool-এর সবুজ OPEN চাপলেই log জমবে।</p>";$("usageRecent").innerHTML="";return;}
  var counts={};
- current.forEach(function(e){var k=e.agent+"|"+e.tool;counts[k]=counts[k]||{agent:e.agent,tool:e.tool,category:e.category,count:0,last:0};counts[k].count++;counts[k].last=Math.max(counts[k].last,e.time);});
+ current.forEach(function(e){var k=e.agent+"|"+e.tool;counts[k]=counts[k]||{agent:e.agent,tool:e.tool,category:e.category,gmail:e.gmail||"",count:0,last:0};counts[k].count++;counts[k].last=Math.max(counts[k].last,e.time);});
  var list=Object.values(counts).sort(function(a,b){return b.count-a.count});
- $("usageSummary").innerHTML="<table><tr><th>Agent</th><th>Tool</th><th>Category</th><th>কতবার</th><th>শেষ ব্যবহার</th></tr>"+
-  list.map(function(r){return"<tr><td>"+esc(r.agent)+"</td><td>"+esc(r.tool)+"</td><td>"+esc(r.category)+"</td><td>"+r.count+"</td><td>"+new Date(r.last).toLocaleString("bn-BD")+"</td></tr>"}).join("")+"</table>";
- $("usageRecent").innerHTML="<table><tr><th>সময়</th><th>Agent</th><th>Tool</th><th>কাজ/Ticket</th></tr>"+
-  current.slice(0,50).map(function(e){return"<tr><td>"+new Date(e.time).toLocaleString("bn-BD")+"</td><td>"+esc(e.agent)+"</td><td>"+esc(e.tool)+"</td><td>"+esc(e.work)+"</td></tr>"}).join("")+"</table>";
+ $("usageSummary").innerHTML="<table><tr><th>Agent</th><th>Tool</th><th>Category</th><th>Gmail</th><th>কতবার</th><th>শেষ ব্যবহার</th></tr>"+
+  list.map(function(r){return"<tr><td>"+esc(r.agent)+"</td><td>"+esc(r.tool)+"</td><td>"+esc(r.category)+"</td><td>"+esc(r.gmail)+"</td><td>"+r.count+"</td><td>"+new Date(r.last).toLocaleString("bn-BD")+"</td></tr>"}).join("")+"</table>";
+ $("usageRecent").innerHTML="<table><tr><th>সময়</th><th>Agent</th><th>Tool</th><th>Gmail</th><th>কি বানিয়েছে/কাজ</th></tr>"+
+  current.slice(0,50).map(function(e){return"<tr><td>"+new Date(e.time).toLocaleString("bn-BD")+"</td><td>"+esc(e.agent)+"</td><td>"+esc(e.tool)+"</td><td>"+esc(e.gmail||"")+"</td><td>"+esc(e.work)+"</td></tr>"}).join("")+"</table>";
 }
 function refresh(){
  $("usageStatus").textContent=" loading…";
@@ -107,11 +111,12 @@ function refresh(){
 $("usageRefresh").addEventListener("click",refresh);
 $("usageDash").addEventListener("toggle",function(){if(this.open)refresh();});
 $("usageCsv").addEventListener("click",function(){
- var csv="time,agent,tool,category,work,url\n"+current.map(function(e){return[e.time,e.agent,e.tool,e.category,e.work,e.url].map(function(x){return'"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+ var csv="time,agent,tool,category,gmail,work,url\n"+current.map(function(e){return[e.time,e.agent,e.tool,e.category,e.gmail,e.work,e.url].map(function(x){return'"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="tools-usage.csv";a.click();
 });
 window.__toolsUsage={render:render,parseDoc:parseDoc};
 var fab=$("usageFab"),dash=$("usageDash");
+$("goCheck").addEventListener("click",function(){if(!agent){$("agentMsg").textContent="⚠️ আগে নাম select করুন";return;}setDash(true);});
 function setDash(open){dash.classList.toggle("drawerOpen",open);dash.open=open;fab.setAttribute("aria-expanded",open?"true":"false");if(open)refresh();}
 dash.querySelector("summary").addEventListener("click",function(e){e.preventDefault();});
 fab.addEventListener("click",function(){setDash(!dash.classList.contains("drawerOpen"));});
