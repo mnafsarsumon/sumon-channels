@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standard Protocol Validation — Product of PromoSiBD</title>
+<meta name="description" content="Content standard protocol মেনে বানানো হয়েছে কিনা check করুন — সব mandatory element থাকলে PASS, না থাকলে FAIL report।">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Century Gothic','Hind Siliguri','Noto Sans Bengali',sans-serif;background:linear-gradient(160deg,#2a0a4a,#7b1fa2 45%,#0d3b2e);color:#17202a;padding:14px}
+.wrap{max-width:980px;margin:0 auto}.intro{text-align:center;color:#fff;padding:22px 10px 14px}
+.logo{width:84px;height:84px;margin:0 auto 8px;border-radius:22px;background:linear-gradient(135deg,#00a651,#7b1fa2,#ff6a00);display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.intro h1{margin:4px 0;font-size:clamp(26px,6vw,40px)}.intro .prod{font-weight:800}.intro p{line-height:1.6}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+.hint,.small{line-height:1.65;color:#435468}.filebox{border:2.5px dashed #7b1fa2;border-radius:16px;padding:16px;text-align:center}
+.filebox.drag{background:#f3e8ff}input[type=file]{max-width:100%}label{font-weight:800}
+.protocol-evidence input{width:100%;padding:12px;border:2px solid #d9c8ff;border-radius:12px;font:inherit;margin-top:6px}
+.btn{border:0;border-radius:14px;padding:14px;font:inherit;font-weight:900;cursor:pointer}
+.btn-main{background:linear-gradient(90deg,#00a651,#7b1fa2);color:#fff}.btn-soft{background:#ede9fe;color:#3b0764}
+pre{white-space:pre-wrap;background:#17202a;color:#eafff1;border-radius:14px;padding:14px;line-height:1.6}
+footer{text-align:center;color:#fff;padding:16px;font-weight:700}:root{--line:#d9c8ff}
+/* Standard Protocol Validation (Sumon, 15 Dec 2026) */
+.protocol-card{border:3px solid #7b1fa2;background:linear-gradient(180deg,#fff7ff,#fff 42%,#f3fff7);overflow:hidden}
+.protocol-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.protocol-head h2{font-size:clamp(22px,5vw,30px);line-height:1.2}
+.protocol-badge{background:linear-gradient(90deg,#7b1fa2,#d81b60,#ff6a00);color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:900;white-space:nowrap}
+.protocol-upload{border-color:#7b1fa2;background:linear-gradient(135deg,#fff,#f7eaff)}
+.protocol-detected{margin-top:10px;border:1.5px solid #d9c8ff;background:#fff;border-radius:13px;padding:11px 12px;line-height:1.6;font-weight:700}
+.protocol-progress{height:18px;background:#eee7f5;border:2px solid #d9c8ff;border-radius:999px;overflow:hidden;margin:14px 0 6px}
+.protocol-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#ff6a00,#d81b60,#7b1fa2,#00a651);transition:width .3s ease}
+.protocol-progress-text{text-align:center;font-weight:900;color:#5e35b1}
+.protocol-group{margin-top:16px;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.protocol-group h3{margin:0;padding:13px 15px;color:#fff;font-size:19px}
+.protocol-group.start h3{background:linear-gradient(90deg,#1769ff,#00897b)}
+.protocol-group.plan h3{background:linear-gradient(90deg,#ff6a00,#d81b60)}
+.protocol-group.hardcore h3{background:linear-gradient(90deg,#7b1fa2,#00a651)}
+.protocol-group.optional h3{background:linear-gradient(90deg,#5b6b7a,#1769ff)}
+.protocol-items{display:grid;grid-template-columns:1fr;gap:9px;padding:12px}
+@media(min-width:760px){.protocol-items{grid-template-columns:1fr 1fr}}
+.protocol-item{display:flex;gap:11px;align-items:flex-start;min-height:62px;margin:0;padding:13px;border:2px solid #e3e9ef;border-radius:15px;background:#fbfdff;cursor:pointer;line-height:1.5;font-size:15px}
+.protocol-item:hover{border-color:#b39ddb;background:#fdf7ff}
+.protocol-item.checked{border-color:#00a651;background:#eafff1;box-shadow:inset 5px 0 0 #00a651}
+.protocol-item input{width:26px;height:26px;flex:0 0 auto;margin:1px 0 0;accent-color:#00a651;cursor:pointer}
+.protocol-item b{display:block}
+.protocol-item span{color:#435468;font-weight:600}
+.protocol-step{display:inline-block;background:#17202a;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:900;margin-bottom:4px}
+.protocol-evidence{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+@media(min-width:760px){.protocol-evidence{grid-template-columns:1fr 1fr}}
+.protocol-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+@media(min-width:640px){.protocol-actions{grid-template-columns:2fr 1fr 1fr}.protocol-actions .btn{margin-top:0}}
+.protocol-result{margin-top:14px;border-radius:18px;padding:17px;text-align:center;font-size:clamp(20px,5vw,28px);font-weight:900;line-height:1.35;background:#eef4ff;color:#1769ff;border:2px solid #9db9ff}
+.protocol-result.pass{background:#e6f7ec;color:#067a3a;border-color:#00a651}
+.protocol-result.fail{background:#fdecec;color:#b71c1c;border-color:#e53935}
+.protocol-missing{margin:12px 0 0;padding:14px 16px 14px 38px;border-radius:15px;background:#fff8e1;border:2px solid #ffb300;line-height:1.65;font-weight:700}
+.protocol-report{margin-top:12px;max-height:380px}
+.protocol-note{background:#fff8e1;border:1.5px solid #ffb300;border-radius:13px;padding:11px 12px;line-height:1.6;font-size:14px;margin-top:12px}
+.protocol-shortcut{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:13px;border-radius:13px;background:linear-gradient(120deg,#7b1fa2,#00a651);color:#fff;font-weight:900;text-decoration:none;font-size:16px;box-shadow:0 6px 16px rgba(23,32,42,.18);text-align:center}
+</style></head><body><div class="wrap">
+<header class="intro"><div class="logo">✅</div><h1>Standard Protocol Validation</h1><div class="prod">Product of PromoSiBD</div>
+<p>আলাদা app — লাগলে আলাদা করে নেওয়া ও দেওয়া যাবে। Submitted content protocol মেনে বানানো হয়েছে কিনা check করুন।</p></header>
+<div class="card result-full protocol-card" id="protocolCard">
+<div class="protocol-head"><h2>✅ Standard Protocol Validation</h2><span class="protocol-badge">আমাদের standard · অন্যরাও ব্যবহার করতে পারবে</span></div>
+<p class="hint">Submitted content protocol মেনে বানানো হয়েছে কিনা এখানে check হবে। <b>সব mandatory element থাকলে Validation PASS</b>, একটা বাদ থাকলেও <b>FAIL</b> এবং report-এ missing element-এর নাম আসবে। Review 1, 2, 3 রাখা ভালো, কিন্তু <b>mandatory নয়</b> — না থাকলে validation fail হবে না।</p>
+<div class="filebox upload-holder protocol-upload" id="protocolUploadHolder">
+<label>🎬 Submitted content video এখানে drag &amp; drop করুন, অথবা click করে বেছে নিন</label>
+<input id="protocolFile" type="file" accept="video/*">
+<p class="small" id="protocolFileInfo">File browser-এই থাকে — কোথাও upload/save হয় না। App নিজে file, size, duration ও 16:9 / 9:16 ratio detect করবে।</p>
+</div>
+<div class="protocol-detected" id="protocolDetected" role="status" aria-live="polite">⏳ এখনো submitted video দেওয়া হয়নি।</div>
+<div class="protocol-progress" aria-hidden="true"><div class="protocol-progress-fill" id="protocolProgressFill"></div></div>
+<div class="protocol-progress-text" id="protocolProgressText">Mandatory element: 0 / 15 সম্পূর্ণ</div>
+
+<div class="protocol-group start"><h3>১️⃣ কাজ শুরু — Ticket, Analysis, Verdict</h3><div class="protocol-items">
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Ticket তৈরি ও self-assign"><span><span class="protocol-step">Step 2</span><b>Ticket তৈরি ও self-assign</b><span>LifeDesk এবং Task Handler Hub — দুই জায়গাতেই ticket তৈরি করে নিজেকে assign করা হয়েছে।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Content analysis"><span><span class="protocol-step">Step 3</span><b>Content analysis</b><span>Gemini / ChatGPT-এর সাহায্যে content analysis করা হয়েছে।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Content selection — Sumon-এর verdict"><span><span class="protocol-step">Step 4</span><b>Content selection — Sumon-এর verdict</b><span>নির্বাচিত content-এর জন্য Sumon-এর verdict পাওয়া গেছে।</span></span></label>
+</div></div>
+
+<div class="protocol-group plan"><h3>২️⃣ তৈরি পরিকল্পনা — Script, Image, Tool, Credit, Resource</h3><div class="protocol-items">
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Scripting ও storyboard ready"><span><span class="protocol-step">Step 5</span><b>Scripting ও storyboard ready</b><span>ChatGPT দিয়ে script, prompt, storyboard, character consistency prompt ও reference image-এর পরিকল্পনা তৈরি।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="প্রয়োজনীয় image তৈরি"><span><span class="protocol-step">Step 6</span><b>প্রয়োজনীয় image তৈরি</b><span>ChatGPT guideline মেনে Gemini / Duck AI দিয়ে প্রয়োজনীয় image তৈরি (প্রয়োজন হলে)।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Tool mapping ঠিক করা"><span><span class="protocol-step">Step 7</span><b>Tool mapping ঠিক করা</b><span>Script, image, video, animation, voice, music ও song — কোন কাজে কোন tool ব্যবহার হবে তা বেছে mapping করা হয়েছে।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Credit / token / quota হিসাব"><span><span class="protocol-step">Step 8</span><b>Credit / token / quota হিসাব</b><span>সব account-এর free credit, token ও quota status হিসাব করা হয়েছে।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Resource Bank ব্যবহার"><span><span class="protocol-step">Step 9</span><b>Resource Bank ব্যবহার</b><span>Resource Bank থেকে channel logo, intro ও exit animationসহ প্রয়োজনীয় resource নেওয়া হয়েছে।</span></span></label>
+</div></div>
+
+<div class="protocol-group hardcore"><h3>৩️⃣ Hardcore Production Check — Step 10 (a–g)</h3><div class="protocol-items">
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Intro animation ও thumbnail আছে"><span><span class="protocol-step">10a</span><b>Intro animation ও thumbnail আছে</b><span>Content-এর শুরুতে intro animation আছে এবং publish-এর thumbnail ready।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="16:9 + 9:16, Bangla + English — ৪ copy"><span><span class="protocol-step">10b</span><b>16:9 + 9:16, Bangla + English — ৪ copy</b><span>16:9 full video এবং 9:16 Shorts/Reels; Bangla ও English দুই version-ই ready।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Subtitle clean ও clear"><span><span class="protocol-step">10c</span><b>Subtitle clean ও clear</b><span>Bangla/English subtitle পরিষ্কার; English font Century Gothic, Bangla Avro Unicode।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Voice-over + BG music matching ও clear"><span><span class="protocol-step">10d</span><b>Voice-over + BG music matching ও clear</b><span>Matching voice-over ও background music আছে; sound clear, noise নেই।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Scene relevant ও lip-sync matching"><span><span class="protocol-step">10e</span><b>Scene relevant ও lip-sync matching</b><span>Story/content অনুযায়ী relevant scene এবং মুখের lip-sync sound-এর সঙ্গে matching।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Character ও scene consistency"><span><span class="protocol-step">10f</span><b>Character ও scene consistency</b><span>GPT prompt ও tool instruction মেনে character/scene consistency আছে; প্রয়োজনীয় animationও আছে।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="1" data-label="Channel logo top-right-এ steady"><span><span class="protocol-step">10g</span><b>Channel logo top-right-এ steady</b><span>সব scene-এ original channel logo TV channel-এর মতো top-right corner-এ steady আছে।</span></span></label>
+</div></div>
+
+<div class="protocol-group optional"><h3>⭐ Sample Review — রাখা ভালো, mandatory নয়</h3><div class="protocol-items">
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="0" data-label="প্রথম sample scene review"><span><span class="protocol-step">Review 1</span><b>প্রথম sample scene review</b><span>Sample scene Sumon-কে দেখিয়ে verdict নেওয়া / “go” পাওয়া।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="0" data-label="দ্বিতীয় review ও rectification"><span><span class="protocol-step">Review 2</span><b>দ্বিতীয় review ও rectification</b><span>ভুল থাকলে ঠিক করে আবার review নেওয়া হয়েছে।</span></span></label>
+<label class="protocol-item"><input class="protocol-check" type="checkbox" data-required="0" data-label="তৃতীয় / final review"><span><span class="protocol-step">Review 3</span><b>তৃতীয় / final review</b><span>OK না হওয়া পর্যন্ত rectify করে final review নেওয়া হয়েছে।</span></span></label>
+</div></div>
+
+<div class="protocol-evidence">
+<div><label for="protocolTicket">Ticket ID / link (থাকলে লিখুন)</label><input id="protocolTicket" placeholder="যেমন: T-131 / ticket link"></div>
+<div><label for="protocolNote">Verdict / tool mapping note (থাকলে লিখুন)</label><input id="protocolNote" placeholder="যেমন: Sumon go · Flow + Sarvam + CapCut"></div>
+</div>
+<div class="protocol-actions">
+<button type="button" class="btn btn-main" id="protocolValidateBtn">✅ Protocol Validation করুন</button>
+<button type="button" class="btn btn-soft" id="protocolCopyBtn">Report copy</button>
+<button type="button" class="btn btn-soft" id="protocolClearBtn">Clear checklist</button>
+</div>
+<div class="protocol-result" id="protocolResult" role="status" aria-live="polite">Validation এখনো হয়নি</div>
+<ul class="protocol-missing" id="protocolMissing" hidden></ul>
+<pre class="protocol-report" id="protocolReport" hidden></pre>
+<div class="protocol-note">🔎 <b>সৎ সীমা:</b> এই browser version file-এর ratio/duration নিজে detect করে; ticket, verdict, intro, subtitle, lip-sync, logo ও sound-এর মতো element creator-এর tick/evidence দিয়ে confirm হয়। Backend/AI Vision connect হলে frame ও sound থেকে আরও element auto-check করা যাবে — তখনো যা detect করা যাবে না, app তা detect হয়েছে বলে দাবি করবে না।</div>
+</div>
+<footer>Standard Protocol Validation · Product of PromoSiBD</footer>
+</div><script>
+/* Standard Protocol Validation (Sumon, 15 Dec 2026): mandatory pass/fail,
+   optional sample reviews never fail validation. Browser detects submitted
+   video metadata; production elements are creator-confirmed with evidence. */
+(function(){
+  var card=document.getElementById('protocolCard'); if(!card) return;
+  var checks=[].slice.call(card.querySelectorAll('.protocol-check'));
+  var required=checks.filter(function(c){return c.getAttribute('data-required')==='1';});
+  var optional=checks.filter(function(c){return c.getAttribute('data-required')!=='1';});
+  var fileInput=document.getElementById('protocolFile');
+  var holder=document.getElementById('protocolUploadHolder');
+  var fileInfo=document.getElementById('protocolFileInfo');
+  var detected=document.getElementById('protocolDetected');
+  var result=document.getElementById('protocolResult');
+  var missingBox=document.getElementById('protocolMissing');
+  var reportBox=document.getElementById('protocolReport');
+  var fill=document.getElementById('protocolProgressFill');
+  var progressText=document.getElementById('protocolProgressText');
+  var ticket=document.getElementById('protocolTicket');
+  var note=document.getElementById('protocolNote');
+  var meta=null,lastReport='';
+  var KEY='protocol-validator-v1';
+  function esc(v){return String(v||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify({checked:checks.map(function(c){return !!c.checked;}),ticket:ticket.value,note:note.value}));}catch(e){}
+  }
+  function restore(){
+    try{
+      var d=JSON.parse(localStorage.getItem(KEY)||'null'); if(!d)return;
+      (d.checked||[]).forEach(function(v,i){if(checks[i])checks[i].checked=!!v;});
+      ticket.value=d.ticket||''; note.value=d.note||'';
+    }catch(e){}
+  }
+  function updateProgress(){
+    var done=required.filter(function(c){return c.checked;}).length;
+    fill.style.width=(required.length?Math.round(done/required.length*100):0)+'%';
+    progressText.textContent='Mandatory element: '+done+' / '+required.length+' সম্পূর্ণ'+(done===required.length?' ✅':'');
+    checks.forEach(function(c){c.closest('.protocol-item').classList.toggle('checked',!!c.checked);});
+    save();
+  }
+  function ratioLabel(w,h){
+    if(!w||!h)return 'ratio detect হয়নি';
+    var r=w/h;
+    if(Math.abs(r-16/9)<0.04)return '16:9 ✅';
+    if(Math.abs(r-9/16)<0.04)return '9:16 ✅';
+    if(Math.abs(r-1)<0.04)return '1:1 ⚠️ (16:9 বা 9:16 নয়)';
+    return r.toFixed(3)+' ⚠️ (16:9 বা 9:16 নয়)';
+  }
+  function formatBytes(n){
+    if(!n)return '0 B'; var u=['B','KB','MB','GB'],i=0;
+    while(n>=1024&&i<u.length-1){n/=1024;i++;}
+    return n.toFixed(i?1:0)+' '+u[i];
+  }
+  function inspectFile(){
+    meta=null;
+    var f=fileInput.files&&fileInput.files[0];
+    if(!f){
+      fileInfo.textContent='File browser-এই থাকে — কোথাও upload/save হয় না। App নিজে file, size, duration ও 16:9 / 9:16 ratio detect করবে।';
+      detected.textContent='⏳ এখনো submitted video দেওয়া হয়নি।';
+      return;
+    }
+    fileInfo.textContent='🎬 '+f.name+' · '+formatBytes(f.size)+' · browser-এই আছে, upload হয়নি।';
+    if(!/^video\//.test(f.type||'')){
+      meta={file:f,error:'Submitted file video নয়'};
+      detected.innerHTML='🔴 <b>Video নয়:</b> '+esc(f.name)+' — protocol validation-এর জন্য video file দিন।';
+      return;
+    }
+    detected.textContent='⏳ Video detect হচ্ছে…';
+    var url=URL.createObjectURL(f),v=document.createElement('video');
+    v.preload='metadata'; v.muted=true; v.playsInline=true;
+    v.onloadedmetadata=function(){
+      meta={file:f,width:v.videoWidth||0,height:v.videoHeight||0,duration:isFinite(v.duration)?v.duration:0};
+      meta.ratio=ratioLabel(meta.width,meta.height);
+      meta.ratioOk=/✅/.test(meta.ratio);
+      detected.innerHTML='✅ <b>Auto-detected:</b> '+esc(f.name)+' · '+meta.width+'×'+meta.height+' · '+meta.ratio+' · duration '+meta.duration.toFixed(1)+' sec · '+formatBytes(f.size);
+      URL.revokeObjectURL(url);
+    };
+    v.onerror=function(){
+      meta={file:f,error:'Video metadata পড়া যায়নি'};
+      detected.innerHTML='🔴 <b>Video পড়া যায়নি:</b> '+esc(f.name)+' — অন্য video file দিয়ে আবার চেষ্টা করুন।';
+      URL.revokeObjectURL(url);
+    };
+    v.src=url;
+  }
+  function validate(){
+    var missing=[];
+    if(!meta||!meta.file)missing.push('Submitted content video দেওয়া হয়নি');
+    else if(meta.error)missing.push(meta.error);
+    else if(!meta.width||!meta.height)missing.push('Video-র width/height detect হয়নি — metadata load হওয়ার পর আবার validation করুন');
+    else if(!meta.ratioOk)missing.push('Submitted video 16:9 বা 9:16 ratio-তে নেই ('+meta.width+'×'+meta.height+')');
+    required.forEach(function(c){if(!c.checked)missing.push(c.getAttribute('data-label'));});
+    var done=required.filter(function(c){return c.checked;}).length;
+    var optionalDone=optional.filter(function(c){return c.checked;}).length;
+    var pass=missing.length===0;
+    result.className='protocol-result '+(pass?'pass':'fail');
+    result.textContent=pass?'🟢 VALIDATION PASS — সব mandatory protocol element আছে':'🔴 VALIDATION FAIL — '+missing.length+'টি required element বাকি';
+    if(missing.length){
+      missingBox.hidden=false;
+      missingBox.innerHTML='<li><b>Missing / ঠিক করতে হবে:</b></li>'+missing.map(function(m){return '<li>❌ '+esc(m)+'</li>';}).join('');
+    }else{
+      missingBox.hidden=true; missingBox.innerHTML='';
+    }
+    var when=new Date().toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',dateStyle:'full',timeStyle:'medium'});
+    var lines=[
+      'Standard Protocol Validation Report',
+      'Result: '+(pass?'🟢 PASS':'🔴 FAIL'),
+      'Checked: '+when+' (Asia/Dhaka)',
+      'Submitted file: '+(meta&&meta.file?meta.file.name+' · '+formatBytes(meta.file.size):'দেওয়া হয়নি'),
+      'Auto-detected: '+(meta&&meta.width?meta.width+'×'+meta.height+' · '+meta.ratio+' · '+meta.duration.toFixed(1)+' sec':'detect হয়নি'),
+      'Mandatory element: '+done+' / '+required.length,
+      'Optional sample review: '+optionalDone+' / '+optional.length+' (mandatory নয়)',
+      'Ticket: '+(ticket.value.trim()||'লেখা হয়নি'),
+      'Verdict / tool note: '+(note.value.trim()||'লেখা হয়নি'),
+      '',
+      pass?'সব mandatory element সম্পূর্ণ। Publish-এর আগে platform Green/Red check-ও pass হতে হবে।':'Missing / ঠিক করতে হবে:\n'+missing.map(function(m){return '- ❌ '+m;}).join('\n')
+    ];
+    lastReport=lines.join('\n');
+    reportBox.hidden=false; reportBox.textContent=lastReport;
+    result.scrollIntoView({behavior:'smooth',block:'center'});
+    return pass;
+  }
+  checks.forEach(function(c){c.addEventListener('change',updateProgress);});
+  [ticket,note].forEach(function(el){el.addEventListener('input',save);});
+  fileInput.addEventListener('change',inspectFile);
+  if(holder){
+    ['dragover','dragenter'].forEach(function(ev){holder.addEventListener(ev,function(e){e.preventDefault();holder.classList.add('drag');});});
+    ['dragleave','drop'].forEach(function(ev){holder.addEventListener(ev,function(e){e.preventDefault();holder.classList.remove('drag');});});
+    holder.addEventListener('drop',function(e){
+      var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+      if(f){try{var dt=new DataTransfer();dt.items.add(f);fileInput.files=dt.files;}catch(err){}inspectFile();}
+    });
+  }
+  document.getElementById('protocolValidateBtn').addEventListener('click',validate);
+  document.getElementById('protocolCopyBtn').addEventListener('click',function(){
+    if(!lastReport)validate();
+    function done(){result.textContent+=' · 📋 Report copy হয়েছে';}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(lastReport).then(done).catch(function(){reportBox.hidden=false;});
+    else{reportBox.hidden=false;reportBox.scrollIntoView({behavior:'smooth',block:'center'});}
+  });
+  document.getElementById('protocolClearBtn').addEventListener('click',function(){
+    checks.forEach(function(c){c.checked=false;});
+    ticket.value='';note.value='';lastReport='';
+    result.className='protocol-result';result.textContent='Validation এখনো হয়নি';
+    missingBox.hidden=true;reportBox.hidden=true;
+    updateProgress();
+  });
+  restore(); updateProgress();
+  window.__cvProtocolValidate=validate;
+})();
+
+</script></body></html>
