@@ -51,6 +51,24 @@ export default{async fetch(r,e){
         await e.DB.prepare("DELETE FROM api_keys WHERE provider=?").bind(String(b.provider||"")).run();
         return J(await keyStatus(e));
       }
+      if(url.pathname==="/api/admin/test"&&r.method==="POST"){
+        await e.DB.prepare("CREATE TABLE IF NOT EXISTS api_keys(provider TEXT PRIMARY KEY,api_key TEXT,model TEXT,updated_at TEXT)").run();
+        const rows=(await e.DB.prepare("SELECT provider,api_key,model FROM api_keys").all()).results||[];
+        const out={};
+        for(const row of rows){
+          if(!row.api_key){out[row.provider]={configured:false};continue}
+          try{
+            let res;
+            if(row.provider==="gemini")res=await fetch("https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(row.api_key));
+            else if(row.provider==="openai")res=await fetch("https://api.openai.com/v1/models",{headers:{Authorization:"Bearer "+row.api_key}});
+            else if(row.provider==="groq")res=await fetch("https://api.groq.com/openai/v1/models",{headers:{Authorization:"Bearer "+row.api_key}});
+            else if(row.provider==="openrouter")res=await fetch("https://openrouter.ai/api/v1/auth/key",{headers:{Authorization:"Bearer "+row.api_key}});
+            else if(row.provider==="claude")res=await fetch("https://api.anthropic.com/v1/models",{headers:{"x-api-key":row.api_key,"anthropic-version":"2023-06-01"}});
+            out[row.provider]={configured:true,ok:res.ok,http:res.status,model:row.model||undefined};
+          }catch(err){out[row.provider]={configured:true,ok:false,error:String(err&&err.message||err).slice(0,120)}}
+        }
+        return J({test:out});
+      }
       return J({error:"Not found"},404);
     }
     const m=url.pathname.match(/^\/api\/chatter-relay\/([a-z0-9-]{20,80})$/);
