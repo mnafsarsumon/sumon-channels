@@ -1,1 +1,1 @@
-{"name":"promosibd-api","main":"worker-v3.js","compatibility_date":"2025-01-01","workers_dev":true,"observability":{"enabled":true},"d1_databases":[{"binding":"DB","database_name":"promosibd-backend","database_id":"06d1d4b8-14d1-40b7-92d1-a35ef9cdaec2"}]}
+{"name":"promosibd-api","main":"worker-v3.js","compatibility_date":"2026-12-16","workers_dev":true,"observability":{"enabled":true},"d1_databases":[{"binding":"DB","database_name":"promosibd-backend","database_id":"06d1d4b8-14d1-40b7-92d1-a35ef9cdaec2"}]}
