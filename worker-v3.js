@@ -69,6 +69,47 @@ export default{async fetch(r,e){
         }
         return J({test:out});
       }
+      if(url.pathname==="/api/ai/chat"&&r.method==="POST"){
+        const b=await r.json().catch(()=>({}));
+        const prompt=String(b.prompt||"").slice(0,8000);
+        if(!prompt)return J({error:"prompt লাগবে"},400);
+        await e.DB.prepare("CREATE TABLE IF NOT EXISTS api_keys(provider TEXT PRIMARY KEY,api_key TEXT,model TEXT,updated_at TEXT)").run();
+        const order=["gemini","openai","groq","openrouter"];
+        const tried=[];
+        for(const prov of order){
+          const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider=?").bind(prov).first();
+          if(!row||!row.api_key){tried.push(prov+":no-key");continue}
+          try{
+            let text="";
+            if(prov==="gemini"){
+              const model=row.model||"gemini-2.5-flash";
+              const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(row.api_key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+              const d=await res.json(); if(!res.ok)throw new Error("http "+res.status);
+              text=d.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"";
+            }else{
+              const base=prov==="openai"?"https://api.openai.com/v1":prov==="groq"?"https://api.groq.com/openai/v1":"https://openrouter.ai/api/v1";
+              const model=row.model||(prov==="openai"?"gpt-4o-mini":prov==="groq"?"llama-3.3-70b-versatile":"google/gemini-2.5-flash:free");
+              const res=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+row.api_key},body:JSON.stringify({model,messages:[{role:"user",content:prompt}]})});
+              const d=await res.json(); if(!res.ok)throw new Error("http "+res.status);
+              text=d.choices?.[0]?.message?.content||"";
+            }
+            if(text)return J({ok:true,provider:prov,text});
+            tried.push(prov+":empty");
+          }catch(err){tried.push(prov+":"+String(err.message||err).slice(0,60))}
+        }
+        return J({ok:false,error:"সব provider fail",tried},502);
+      }
+      if(url.pathname==="/api/publish/queue"&&r.method==="POST"){
+        const b=await r.json().catch(()=>({}));
+        await e.DB.prepare("CREATE TABLE IF NOT EXISTS publish_queue(id INTEGER PRIMARY KEY AUTOINCREMENT,channel TEXT,title TEXT,description TEXT,platforms TEXT,file_url TEXT,status TEXT,created_at TEXT)").run();
+        const info=await e.DB.prepare("INSERT INTO publish_queue(channel,title,description,platforms,file_url,status,created_at) VALUES(?,?,?,?,?,?,datetime('now'))").bind(String(b.channel||""),String(b.title||""),String(b.description||""),JSON.stringify(b.platforms||[]),String(b.file_url||""),"queued").run();
+        return J({ok:true,id:info.meta?.last_row_id,status:"queued"});
+      }
+      if(url.pathname==="/api/publish/queue"&&r.method==="GET"){
+        await e.DB.prepare("CREATE TABLE IF NOT EXISTS publish_queue(id INTEGER PRIMARY KEY AUTOINCREMENT,channel TEXT,title TEXT,description TEXT,platforms TEXT,file_url TEXT,status TEXT,created_at TEXT)").run();
+        const rows=(await e.DB.prepare("SELECT id,channel,title,platforms,status,created_at FROM publish_queue ORDER BY id DESC LIMIT 50").all()).results||[];
+        return J({queue:rows});
+      }
       return J({error:"Not found"},404);
     }
     const m=url.pathname.match(/^\/api\/chatter-relay\/([a-z0-9-]{20,80})$/);
