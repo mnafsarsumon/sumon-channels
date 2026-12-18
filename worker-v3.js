@@ -110,6 +110,24 @@ export default{async fetch(r,e){
         const rows=(await e.DB.prepare("SELECT id,channel,title,platforms,status,created_at FROM publish_queue ORDER BY id DESC LIMIT 50").all()).results||[];
         return J({queue:rows});
       }
+      if(url.pathname==="/api/youtube/connect"&&r.method==="GET"){
+        const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider='youtube_client'").first().catch(()=>null);
+        if(!row||!row.model)return J({error:"YouTube Client ID admin page-এ save করুন আগে"},400);
+        const channel=url.searchParams.get("channel")||"";
+        const auth="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(row.model)+"&redirect_uri="+encodeURIComponent("https://promosibd-api.promosibd.workers.dev/api/youtube/callback")+"&response_type=code&scope="+encodeURIComponent("https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly")+"&access_type=offline&prompt=consent&state="+encodeURIComponent(channel);
+        return Response.redirect(auth,302);
+      }
+      if(url.pathname==="/api/youtube/callback"&&r.method==="GET"){
+        const code=url.searchParams.get("code");const channel=url.searchParams.get("state")||"";
+        if(!code)return J({error:"code নেই"},400);
+        const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider='youtube_client'").first();
+        const res=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:row.model,client_secret:row.api_key,redirect_uri:"https://promosibd-api.promosibd.workers.dev/api/youtube/callback",grant_type:"authorization_code"})});
+        const d=await res.json();
+        if(!res.ok)return J({error:"token fail",detail:d.error||res.status},502);
+        await e.DB.prepare("CREATE TABLE IF NOT EXISTS youtube_tokens(channel TEXT PRIMARY KEY,refresh_token TEXT,updated_at TEXT)").run();
+        if(d.refresh_token)await e.DB.prepare("INSERT INTO youtube_tokens(channel,refresh_token,updated_at) VALUES(?,?,datetime('now')) ON CONFLICT(channel) DO UPDATE SET refresh_token=excluded.refresh_token,updated_at=excluded.updated_at").bind(channel,d.refresh_token).run();
+        return new Response("<h2>✅ YouTube connect হয়ে গেছে: "+channel+"</h2><p>এই tab বন্ধ করুন।</p>",{headers:{"Content-Type":"text/html; charset=utf-8"}});
+      }
       return J({error:"Not found"},404);
     }
     const m=url.pathname.match(/^\/api\/chatter-relay\/([a-z0-9-]{20,80})$/);

@@ -79,7 +79,8 @@ var PROVIDERS=[
  {id:"openai",label:"🤖 OpenAI / ChatGPT",model:"gpt-4o-mini",note:"Priority 2"},
  {id:"groq",label:"⚡ Groq",model:"meta-llama/llama-4-scout-17b-16e-instruct",note:"Priority 3"},
  {id:"openrouter",label:"🌐 OpenRouter",model:"google/gemini-2.5-flash",note:"Priority 4 — charge এড়াতে :free model ব্যবহার করুন"},
- {id:"claude",label:"🧠 Anthropic Claude",model:"claude-sonnet-4-5",note:"Optional — auto priority-র বাইরে"}
+ {id:"claude",label:"🧠 Anthropic Claude",model:"claude-sonnet-4-5",note:"Optional — auto priority-র বাইরে"},
+ {id:"youtube_client",label:"▶️ YouTube OAuth",model:"",note:"Model ঘরে Client ID, Key ঘরে Client Secret বসান"}
 ];
 var $=function(id){return document.getElementById(id);};
 var statusEl=$("status");
