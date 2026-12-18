@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>🔐 Super Admin Developer — Content Viability Backend</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Century Gothic","Hind Siliguri","Noto Sans Bengali",sans-serif;background:linear-gradient(135deg,#fff7ed,#f3e8ff 55%,#e0f2fe);color:#17233b;padding:18px}
+.wrap{max-width:980px;margin:0 auto}
+.hero{background:linear-gradient(90deg,#7b1fa2,#d81b60,#ff6a00);color:#fff;border-radius:22px;padding:24px;box-shadow:0 14px 34px rgba(123,31,162,.28)}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,4vw,38px)}
+.hero p{margin:0;line-height:1.7;font-weight:700}
+.card{background:#fff;border:2px solid #eadcff;border-radius:20px;padding:20px;margin-top:16px;box-shadow:0 10px 26px rgba(23,35,59,.08)}
+.warn{background:#fff3e0;border:2px solid #ff8f00;border-radius:16px;padding:14px 16px;line-height:1.7;font-weight:700;color:#6d3b00}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.provider{border:2px solid #e3e8f5;border-radius:18px;padding:16px;background:linear-gradient(180deg,#fff,#fbfcff)}
+.provider h3{margin:0 0 6px;font-size:20px}
+.pill{display:inline-block;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:900;background:#eef2f5;color:#5b6b7a}
+.pill.ok{background:#e9f9ef;color:#087f3f;border:1px solid #12a150}
+.pill.no{background:#fff3e0;color:#9a4a00;border:1px solid #ff8f00}
+label{display:block;font-weight:900;margin:12px 0 6px}
+input{width:100%;padding:12px 13px;border:2px solid #d7e3f5;border-radius:12px;font:inherit;background:#fff}
+input:focus{outline:3px solid #ffb020;border-color:#ff8f00}
+.btn{border:none;border-radius:999px;padding:12px 18px;font:inherit;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(90deg,#7b1fa2,#d81b60)}
+.btn.green{background:linear-gradient(90deg,#087f3f,#12a150)}
+.btn.soft{background:#eef2f5;color:#17233b;border:2px solid #d7e3f5}
+.btn.red{background:linear-gradient(90deg,#e65100,#c62828)}
+.btn:disabled{opacity:.55;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.status{margin-top:14px;border-radius:14px;padding:13px 15px;background:#eef2f5;font-weight:800;line-height:1.65;white-space:pre-wrap}
+.status.ok{background:#e9f9ef;color:#067a3a}
+.status.err{background:#fdecea;color:#b71c1c}
+.status.working{background:#fff8e1;color:#7a4a00}
+.small{font-size:14px;line-height:1.7;color:#52627a}
+code{background:#17233b;color:#fff;border-radius:7px;padding:2px 7px}
+@media(max-width:640px){body{padding:10px}.card,.hero{padding:16px}.btn{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>🔐 Super Admin Developer</h1>
+    <p>Content Viability Backend — শুধু Sumon + Nil-এর জন্য। এখানে বসানো API key backend-এ hidden save হবে; public app-এ key দেখা যাবে না, save-এর পর এখানেও আর দেখানো হবে না।</p>
+  </div>
+
+  <div class="card">
+    <div class="warn">⚠️ শুধু Sumon + Nil login করতে পারবেন। Provider key chat/report/public app-এ কখনো পাঠাবেন না। Key backend-এ hidden save হয়, save-এর পর আর দেখানো হয় না।</div>
+    <div class="row"><button type="button" class="btn" id="loginBtn">🔐 Google দিয়ে Super Admin login (Sumon/Nil)</button><span id="who" class="small"></span></div>
+    <div class="row">
+      <button type="button" class="btn" id="connectBtn">🔌 Backend connect / status দেখুন</button>
+      <button type="button" class="btn green" id="saveAllBtn">💾 সব provider save করুন</button>
+    </div>
+    <div class="status" id="status">আগে Google দিয়ে Super Admin login করুন, তারপর status দেখুন।</div>
+    <p class="small">Backend priority: <b>Gemini → OpenAI → Groq → OpenRouter</b> (OpenRouter শেষে, charge এড়াতে)। Claude key save রাখা যাবে; auto priority-তে চালাতে backend priority list-এ যোগ করতে হবে।</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Provider keys — hidden save</h2>
+    <p class="small">নতুন key বসিয়ে Save করলে আগের key replace হবে। Key box খালি রেখে Save করলে শুধু model update হবে, আগের key থাকবে। Status-এ শুধু ✅ saved / ⬜ not saved দেখাবে — key নিজে কখনো ফিরে আসবে না।</p>
+    <div class="grid" id="providers"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">কীভাবে কাজ করবে</h2>
+    <p class="small">1) Cloudflare Worker deploy করুন (নির্দেশ <code>README-DEPLOY.md</code>), তারপর উপরে Worker URL বসান।<br>
+    2) এই admin page থেকে key save করুন — key backend server-এই থাকবে।<br>
+    3) Public app শুধু <code>/api/viability/ai-vision</code>-এ frame পাঠাবে, result পাবে। User key দেখবে না, দিতেও হবে না।<br>
+    4) Key বদলাতে হলে Sumon/Nil এই admin page-এ এসে নতুন key save করবে।</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+var PROVIDERS=[
+ {id:"gemini",label:"✨ Google Gemini",model:"gemini-2.5-flash",note:"Priority 1"},
+ {id:"openai",label:"🤖 OpenAI / ChatGPT",model:"gpt-4o-mini",note:"Priority 2"},
+ {id:"groq",label:"⚡ Groq",model:"meta-llama/llama-4-scout-17b-16e-instruct",note:"Priority 3"},
+ {id:"openrouter",label:"🌐 OpenRouter",model:"google/gemini-2.5-flash",note:"Priority 4 — charge এড়াতে :free model ব্যবহার করুন"},
+ {id:"claude",label:"🧠 Anthropic Claude",model:"claude-sonnet-4-5",note:"Optional — auto priority-র বাইরে"}
+];
+var $=function(id){return document.getElementById(id);};
+var statusEl=$("status");
+function setStatus(msg,cls){statusEl.textContent=msg;statusEl.className="status "+(cls||"");}
+function base(){return "https://promosibd-api.promosibd.workers.dev";}
+var idToken="";
+function token(){return idToken;}
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+var grid=$("providers");
+PROVIDERS.forEach(function(p){
+ var div=document.createElement("div");
+ div.className="provider";
+ div.innerHTML="<h3>"+esc(p.label)+"</h3>"+
+  '<span class="pill" id="pill-'+p.id+'">⬜ status জানা নেই</span>'+
+  '<p class="small">'+esc(p.note)+"</p>"+
+  '<label for="model-'+p.id+'">Model</label>'+
+  '<input id="model-'+p.id+'" value="'+esc(p.model)+'" autocomplete="off">'+
+  '<label for="key-'+p.id+'">নতুন API key (hidden save হবে)</label>'+
+  '<input id="key-'+p.id+'" type="password" placeholder="Key paste করুন — save-এর পর আর দেখা যাবে না" autocomplete="off">'+
+  '<div class="row"><button type="button" class="btn" data-save="'+p.id+'">💾 Save</button>'+
+  '<button type="button" class="btn red" data-clear="'+p.id+'">🗑 Key মুছুন</button></div>';
+ grid.appendChild(div);
+});
+
+async function adminFetch(path,options){
+ if(!token())throw new Error("আগে Google দিয়ে Super Admin login করুন।");
+ var res;
+ try{
+  res=await fetch(base()+path,Object.assign({},options||{},{
+   headers:Object.assign({"Content-Type":"application/json","Authorization":"Bearer "+token()},
+    (options&&options.headers)||{})
+  }));
+ }catch(e){
+  throw new Error("Backend-এ পৌঁছানো যায়নি — backend deploy হয়েছে কিনা ও base URL ঠিক আছে কিনা দেখুন। কোনো key save হয়নি।");
+ }
+ var data=await res.json().catch(function(){return null;});
+ if(!res.ok)throw new Error((data&&data.error)||("Backend error HTTP "+res.status+" — কোনো key save হয়নি।"));
+ return data;
+}
+function applyStatus(data){
+ var providers=(data&&data.providers)||{};
+ PROVIDERS.forEach(function(p){
+  var info=providers[p.id]||{},pill=$("pill-"+p.id);
+  if(info.configured){pill.textContent="✅ key saved · hidden";pill.className="pill ok";}
+  else{pill.textContent="⬜ key saved নেই";pill.className="pill no";}
+  if(info.model)$("model-"+p.id).value=info.model;
+ });
+ if(data&&data.priority)setStatus("✅ Backend connected। Priority: "+data.priority.join(" → ")+"। Key গুলো backend-এ hidden আছে, এখানে দেখানো হয় না।","ok");
+}
+async function refreshStatus(){
+ setStatus("⏳ Backend status দেখা হচ্ছে…","working");
+ applyStatus(await adminFetch("/api/admin/keys/status",{method:"GET"}));
+}
+async function saveProvider(id){
+ var keyEl=$("key-"+id),modelEl=$("model-"+id);
+ var payload={provider:id,model:modelEl.value.trim()};
+ if(keyEl.value.trim())payload.apiKey=keyEl.value.trim();
+ var data=await adminFetch("/api/admin/keys",{method:"POST",body:JSON.stringify(payload)});
+ keyEl.value=""; /* save হলেই box খালি — key আর page-এ থাকে না */
+ applyStatus(data);
+ return id;
+}
+$("connectBtn").addEventListener("click",async function(){
+ this.disabled=true;
+ try{await refreshStatus();}
+ catch(e){setStatus("🔴 "+e.message,"err");}
+ finally{this.disabled=false;}
+});
+$("saveAllBtn").addEventListener("click",async function(){
+ this.disabled=true;setStatus("⏳ সব provider backend-এ save হচ্ছে…","working");
+ try{
+  for(var i=0;i<PROVIDERS.length;i++)await saveProvider(PROVIDERS[i].id);
+  setStatus("✅ সব provider save হয়েছে · key backend-এ hidden, এই page-এ আর নেই। Public app এখন backend proxy দিয়ে চলবে।","ok");
+ }catch(e){setStatus("🔴 "+e.message,"err");}
+ finally{this.disabled=false;}
+});
+grid.addEventListener("click",async function(ev){
+ var saveId=ev.target.getAttribute&&ev.target.getAttribute("data-save");
+ var clearId=ev.target.getAttribute&&ev.target.getAttribute("data-clear");
+ try{
+  if(saveId){
+   ev.target.disabled=true;setStatus("⏳ "+saveId+" backend-এ save হচ্ছে…","working");
+   await saveProvider(saveId);
+   setStatus("✅ "+saveId+" save হয়েছে · key hidden, box খালি করে দেওয়া হয়েছে।","ok");
+  }else if(clearId){
+   if(!confirm(clearId+"-এর backend key মুছে ফেলবেন?"))return;
+   ev.target.disabled=true;
+   var data=await adminFetch("/api/admin/keys/delete",{method:"POST",body:JSON.stringify({provider:clearId})});
+   $("key-"+clearId).value="";applyStatus(data);
+   setStatus("🗑 "+clearId+"-এর key backend থেকে মুছে ফেলা হয়েছে।","ok");
+  }
+ }catch(e){setStatus("🔴 "+e.message,"err");}
+ finally{if(ev.target)ev.target.disabled=false;}
+});
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+firebase.initializeApp({"apiKey":"AIzaSyCXUAd-84SbqqyszFazqXFoOWuWZJaxaJ0","authDomain":"task-handler-cdd5f.firebaseapp.com","projectId":"task-handler-cdd5f","storageBucket":"task-handler-cdd5f.firebasestorage.app","messagingSenderId":"939822467986","appId":"1:939822467986:web:2e9fad187ed30394950f4b"});
+document.getElementById("loginBtn").addEventListener("click",async function(){
+  try{
+    var res=await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    idToken=await res.user.getIdToken();
+    document.getElementById("who").textContent="Login: "+res.user.email;
+    setStatus("✅ Login হয়েছে: "+res.user.email+" — এখন status দেখুন।","ok");
+    await refreshStatus();
+  }catch(e){setStatus("🔴 Login হয়নি: "+e.message,"err");}
+});
+firebase.auth().onAuthStateChanged(async function(u){ if(u){ idToken=await u.getIdToken(); document.getElementById("who").textContent="Login: "+u.email; } });
+</script>
+</body>
+</html>
