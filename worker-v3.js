@@ -1,7 +1,7 @@
 const CORS={"Access-Control-Allow-Origin":"https://mnafsarsumon.github.io","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization"};
 const J=(o,s=200)=>Response.json(o,{status:s,headers:CORS});
 const ADMINS=["mnafsarsumon@gmail.com","promosibd@gmail.com"];
-const PROVIDERS=["gemini","openai","groq","openrouter","claude"];
+const PROVIDERS=["gemini","openai","groq","openrouter","claude","youtube_client"];
 function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function verifyAdmin(req){
   const auth=req.headers.get("Authorization")||"";
@@ -69,6 +69,7 @@ export default{async fetch(r,e){
         }
         return J({test:out});
       }
+    }
       if(url.pathname==="/api/ai/chat"&&r.method==="POST"){
         const b=await r.json().catch(()=>({}));
         const prompt=String(b.prompt||"").slice(0,8000);
@@ -128,14 +129,13 @@ export default{async fetch(r,e){
         if(d.refresh_token)await e.DB.prepare("INSERT INTO youtube_tokens(channel,refresh_token,updated_at) VALUES(?,?,datetime('now')) ON CONFLICT(channel) DO UPDATE SET refresh_token=excluded.refresh_token,updated_at=excluded.updated_at").bind(channel,d.refresh_token).run();
         return new Response("<h2>✅ YouTube connect হয়ে গেছে: "+channel+"</h2><p>এই tab বন্ধ করুন।</p>",{headers:{"Content-Type":"text/html; charset=utf-8"}});
       }
-      return J({error:"Not found"},404);
-    }
     const m=url.pathname.match(/^\/api\/chatter-relay\/([a-z0-9-]{20,80})$/);
     const pm=url.pathname.match(/^\/api\/chatter-presence\/([a-z0-9-]{20,80})$/);
     if(pm&&r.method==="POST"){const b=await r.json().catch(()=>({}));await e.DB.prepare("CREATE TABLE IF NOT EXISTS chatter_presence(topic TEXT PRIMARY KEY,name TEXT,last_seen TEXT)").run();await e.DB.prepare("INSERT INTO chatter_presence(topic,name,last_seen) VALUES(?,?,datetime('now')) ON CONFLICT(topic) DO UPDATE SET name=excluded.name,last_seen=datetime('now')").bind(pm[1],String(b.name||"").slice(0,80)).run();return J({ok:true})}
     if(url.pathname==="/api/chatter-presence"&&r.method==="GET"){let results=[];try{results=(await e.DB.prepare("SELECT name,last_seen FROM chatter_presence").all()).results||[]}catch{}return J({presence:results})}
     if(m&&r.method==="POST"){const b=await r.json().catch(()=>({}));await e.DB.prepare("CREATE TABLE IF NOT EXISTS chatter_relay(id INTEGER PRIMARY KEY AUTOINCREMENT,topic TEXT,kind TEXT,sender TEXT,body TEXT,created_at TEXT DEFAULT (datetime('now')))").run();await e.DB.prepare("INSERT INTO chatter_relay(topic,kind,sender,body) VALUES(?,?,?,?)").bind(m[1],String(b.kind||"").slice(0,20),String(b.from||"").slice(0,80),JSON.stringify(b).slice(0,2000)).run();return J({ok:true})}
     if(m&&r.method==="GET"){const since=Number(url.searchParams.get("since")||0);let results=[];try{results=(await e.DB.prepare("SELECT id,kind,sender,body,created_at FROM chatter_relay WHERE topic=? AND id>? ORDER BY id ASC LIMIT 20").bind(m[1],since).all()).results||[]}catch{}return J({messages:results.map(x=>({id:x.id,kind:x.kind,from:x.sender,text:(JSON.parse(x.body||"{}").text||""),at:x.created_at}))})}
+    if(url.pathname.startsWith("/api/"))return J({error:"Not found"},404);
   }catch(err){return J({error:String(err&&err.message||err).slice(0,200)},500)}
   let ok=0;try{ok=(await e.DB.prepare("SELECT 1 ok").first()).ok}catch{}
   return J({ok:!!ok,service:"promosibd-api",name:"Content Publisher API",status:ok?"healthy":"degraded",database:ok?"ok":"error",database_name:"promosibd-backend",timestamp:new Date().toISOString()},ok?200:503);
