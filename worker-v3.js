@@ -86,13 +86,13 @@ export default{async fetch(r,e){
               const model=row.model||"gemini-2.5-flash";
               const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(row.api_key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
               const d=await res.json(); if(!res.ok)throw new Error("http "+res.status);
-              text=d.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"";
+              text=(((d.candidates||[])[0]||{}).content||{}).parts?d.candidates[0].content.parts.map(x=>x.text||"").join(""):""||"";
             }else{
               const base=prov==="openai"?"https://api.openai.com/v1":prov==="groq"?"https://api.groq.com/openai/v1":"https://openrouter.ai/api/v1";
               const model=row.model||(prov==="openai"?"gpt-4o-mini":prov==="groq"?"llama-3.3-70b-versatile":"google/gemini-2.5-flash:free");
               const res=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+row.api_key},body:JSON.stringify({model,messages:[{role:"user",content:prompt}]})});
               const d=await res.json(); if(!res.ok)throw new Error("http "+res.status);
-              text=d.choices?.[0]?.message?.content||"";
+              text=((d.choices||[])[0]||{}).message&&d.choices[0].message.content||"";
             }
             if(text)return J({ok:true,provider:prov,text});
             tried.push(prov+":empty");
@@ -104,7 +104,7 @@ export default{async fetch(r,e){
         const b=await r.json().catch(()=>({}));
         await e.DB.prepare("CREATE TABLE IF NOT EXISTS publish_queue(id INTEGER PRIMARY KEY AUTOINCREMENT,channel TEXT,title TEXT,description TEXT,platforms TEXT,file_url TEXT,status TEXT,created_at TEXT)").run();
         const info=await e.DB.prepare("INSERT INTO publish_queue(channel,title,description,platforms,file_url,status,created_at) VALUES(?,?,?,?,?,?,datetime('now'))").bind(String(b.channel||""),String(b.title||""),String(b.description||""),JSON.stringify(b.platforms||[]),String(b.file_url||""),"queued").run();
-        return J({ok:true,id:info.meta?.last_row_id,status:"queued"});
+        return J({ok:true,id:info.meta&&info.meta.last_row_id,status:"queued"});
       }
       if(url.pathname==="/api/publish/queue"&&r.method==="GET"){
         await e.DB.prepare("CREATE TABLE IF NOT EXISTS publish_queue(id INTEGER PRIMARY KEY AUTOINCREMENT,channel TEXT,title TEXT,description TEXT,platforms TEXT,file_url TEXT,status TEXT,created_at TEXT)").run();
