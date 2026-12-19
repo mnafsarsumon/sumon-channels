@@ -1,15 +1,158 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BizBondhu Master Control — Product of promosibd</title>
-<style>body{font-family:system-ui;background:#111827;color:#fff;margin:0}header{background:linear-gradient(135deg,#dc2626,#7c3aed);padding:28px;text-align:center}.wrap{max-width:1100px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.card{border-radius:18px;padding:18px;color:#fff}.c1{background:linear-gradient(135deg,#db2777,#f472b6)}.c2{background:linear-gradient(135deg,#dc2626,#f87171)}.c3{background:linear-gradient(135deg,#d97706,#fbbf24)}.c4{background:linear-gradient(135deg,#059669,#34d399)}.c5{background:linear-gradient(135deg,#0284c7,#38bdf8)}.c6{background:linear-gradient(135deg,#16a34a,#86efac)}button{padding:11px 16px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer}section{background:#1f2937;border-radius:18px;padding:18px;margin-top:16px}input{padding:12px;border-radius:10px;border:0;width:75%}#chat{background:#fff;color:#111;border-radius:14px;padding:14px;min-height:140px}</style></head>
-<body><header><h1>BizBondhu Master Control Room</h1><p>Product of promosibd · SaaS Chatbot · ৳0.20/reply · Minimum top-up ৳1,000</p></header>
-<div class="wrap"><h2>আমার ব্যবসা</h2><div class="grid">
-<div class="card c1"><h3>Asteen Lifestyle</h3><p>asteenlifestyle.com</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
-<div class="card c2"><h3>Biyeshadi</h3><p>biyeshadi.xyz</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
-<div class="card c3"><h3>DropBazzar</h3><p>dropbazzar.com</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
-<div class="card c4"><h3>ComboBazar</h3><p>combobazar.shokolbazar.com</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
-<div class="card c5"><h3>ShokolBazar</h3><p>shokolbazar.com</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
-<div class="card c6"><h3>CactusBD</h3><p>cactusbd.store</p><button>Site Activation</button><br><br><button>Page Activation</button></div></div>
-<section><h2>Client Signup — SaaS</h2><p>1) Google login signup → 2) Free trial / Pay → 3) Site + Page activation এখান থেকে</p>
-<button>Google দিয়ে Signup</button> <button>Free Trial নিন</button> <button>Pay / Top-up</button>
-<p><small>G-login, trial, payment backend এখনো বাকি — shell live, real কাজ পরের ধাপ।</small></p></section>
-<section><h2>Chat Test</h2><div id="chat"></div><br><input id="msg" placeholder="Message লিখুন"> <button onclick="send()">পাঠান</button></section></div>
-<script>async function send(){const t=msg.value;chat.innerHTML+='<p><b>আপনি:</b> '+t+'</p>';const r=await fetch('https://promosibd-api.promosibd.workers.dev/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:t}]})});const d=await r.json();chat.innerHTML+='<p><b>BizBondhu:</b> '+(d.reply||d.text||d.error||JSON.stringify(d))+'</p>';}</script></body></html>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BizBondhu Master Control — Product of promosibd</title>
+<link rel="icon" href="bizbondhu-logo.png">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#111827;color:#fff;margin:0}
+header{background:linear-gradient(135deg,#dc2626,#7c3aed);padding:26px 16px;text-align:center}
+header img{width:72px;height:72px;object-fit:contain}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{border-radius:18px;padding:18px;color:#fff}.card h3{margin:4px 0}
+.c1{background:linear-gradient(135deg,#db2777,#f472b6)}.c2{background:linear-gradient(135deg,#dc2626,#f87171)}
+.c3{background:linear-gradient(135deg,#d97706,#fbbf24)}.c4{background:linear-gradient(135deg,#059669,#34d399)}
+.c5{background:linear-gradient(135deg,#0284c7,#38bdf8)}.c6{background:linear-gradient(135deg,#16a34a,#86efac)}
+section{background:#1f2937;border-radius:18px;padding:18px;margin-top:16px}
+section.s-signup{background:linear-gradient(135deg,#1e3a8a,#1f2937)}
+section.s-dash{background:linear-gradient(135deg,#064e3b,#1f2937)}
+section.s-topup{background:linear-gradient(135deg,#713f12,#1f2937)}
+section.s-admin{background:linear-gradient(135deg,#581c87,#1f2937)}
+button{padding:11px 16px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.alt{background:#3b82f6}button.warn{background:#ef4444}button.grey{background:#4b5563}
+input,select{padding:12px;border-radius:10px;border:0;width:100%;margin:6px 0;font-size:16px}
+label{font-size:14px;color:#d1d5db}
+#chat{background:#fff;color:#111;border-radius:14px;padding:14px;min-height:120px;max-height:320px;overflow:auto}
+.big{font-size:30px;font-weight:900}
+code,textarea{background:#0b1220;color:#a5f3fc;border-radius:10px;padding:10px;display:block;word-break:break-all;width:100%;border:0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #374151;text-align:left}
+.hidden{display:none}.msg{color:#fde68a;min-height:20px}
+@media(max-width:600px){.big{font-size:24px}header h1{font-size:24px}}
+</style></head>
+<body>
+<header><img src="bizbondhu-logo.png" alt="BizBondhu"><h1>BizBondhu Master Control Room</h1>
+<p>Product of promosibd · SaaS Chatbot · ৳0.20/reply · Free trial ৳50 (7 দিন) · Minimum top-up ৳1,000</p>
+<p id="who">Login করা নেই</p>
+<button id="loginBtn" onclick="login()">Google দিয়ে Login / Signup</button>
+<button id="logoutBtn" class="grey hidden" onclick="logout()">Logout</button></header>
+<div class="wrap">
+<h2>আমার ব্যবসা</h2>
+<div class="grid" id="ownBiz"></div>
+
+<section class="s-signup" id="signupSec"><h2>Client Signup — SaaS</h2>
+<p>1) Google login → 2) ব্যবসার তথ্য দিয়ে signup (সাথে সাথে ৳50 free trial) → 3) Site + Page activation এখান থেকে</p>
+<label>ব্যবসার নাম *</label><input id="bizName" placeholder="যেমন: Asteen Lifestyle">
+<label>Website URL</label><input id="siteUrl" placeholder="https://yourbusiness.com">
+<label>Facebook Page link</label><input id="pageUrl" placeholder="https://facebook.com/yourpage">
+<button onclick="signup()">Signup করে Free Trial নিন (৳50)</button>
+<p class="msg" id="signupMsg"></p></section>
+
+<section class="s-dash hidden" id="dashSec"><h2>আমার Dashboard</h2>
+<p>ব্যবসা: <b id="dName"></b> · Status: <b id="dStatus"></b></p>
+<p>Balance: <span class="big" id="dBalance">৳0</span></p>
+<p id="dTrial"></p>
+<h3>Site Activation</h3>
+<p id="siteState"></p>
+<button onclick="activate('site')">Site Activate করুন</button>
+<div id="embedBox" class="hidden"><p>এই code-টা আপনার website-এর &lt;/body&gt;-এর আগে বসান:</p>
+<textarea id="embedCode" rows="3" readonly></textarea>
+<button class="alt" onclick="navigator.clipboard.writeText(embedCode.value);this.textContent='Copied ✅'">Copy code</button></div>
+<h3>Page Activation</h3>
+<p id="pageState"></p>
+<button onclick="activate('page')">Page Activation Request করুন</button>
+<p><small>Page link record হয়ে activation request যাবে। Facebook Page-এর সরাসরি connect (FB OAuth) আলাদা ধাপ — সেটা চালু হলে এখানেই connect button আসবে।</small></p>
+<h3>Ledger</h3><div id="ledger"></div>
+</section>
+
+<section class="s-topup hidden" id="topupSec"><h2>Top-up / Payment</h2>
+<p>bKash / Nagad / Bank-এ payment করে TrxID দিন। Verify হলে balance যোগ হবে। Minimum ৳1,000।</p>
+<label>Amount (৳)</label><input id="tpAmount" type="number" min="1000" value="1000">
+<label>Method</label><select id="tpMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="bank">Bank</option></select>
+<label>TrxID</label><input id="tpTrxid" placeholder="Payment-এর TrxID">
+<button onclick="topup()">Top-up Submit করুন</button>
+<p class="msg" id="topupMsg"></p><div id="myTopups"></div></section>
+
+<section><h2>Chat Test (প্রতি reply ৳0.20 কাটবে)</h2>
+<div id="chat"><p><b>BizBondhu:</b> আসসালামু আলাইকুম! Login + signup করে message পাঠান, balance থেকে ৳0.20 কাটবে।</p></div>
+<input id="msg" placeholder="Message লিখুন" onkeydown="if(event.key==='Enter')send()">
+<button onclick="send()">পাঠান</button><p class="msg" id="chatMsg"></p></section>
+
+<section class="s-admin hidden" id="adminSec"><h2>Owner Master Control (Sumon/Nil only)</h2>
+<button class="alt" onclick="loadAdmin()">Refresh</button>
+<h3>Pending Top-ups</h3><div id="pendingTopups"></div>
+<h3>সব Client</h3><div id="allClients"></div></section>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const API='https://promosibd-api.promosibd.workers.dev';
+firebase.initializeApp({"apiKey":"AIzaSyCXUAd-84SbqqyszFazqXFoOWuWZJaxaJ0","authDomain":"task-handler-cdd5f.firebaseapp.com","projectId":"task-handler-cdd5f","storageBucket":"task-handler-cdd5f.firebasestorage.app","messagingSenderId":"939822467986","appId":"1:939822467986:web:2e9fad187ed30394950f4b"});
+let idToken=null,me=null;
+const own=[['Asteen Lifestyle','asteenlifestyle.com','c1'],['Biyeshadi','biyeshadi.xyz','c2'],['DropBazzar','dropbazzar.com','c3'],['ComboBazar','combobazar.shokolbazar.com','c4'],['ShokolBazar','shokolbazar.com','c5'],['CactusBD','cactusbd.store','c6']];
+ownBiz.innerHTML=own.map(b=>`<div class="card ${b[2]}"><h3>${b[0]}</h3><p>${b[1]}</p><button onclick="prefill('${b[0]}','https://${b[1]}')">Site Activation</button><button class="alt" onclick="prefill('${b[0]}','https://${b[1]}')">Page Activation</button></div>`).join('');
+function prefill(n,u){bizName.value=n;siteUrl.value=u;signupSec.scrollIntoView({behavior:'smooth'});signupMsg.textContent='Login করে Signup চাপলেই trial + activation শুরু হবে।'}
+async function login(){try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){signupMsg.textContent='Login হয়নি: '+e.message}}
+function logout(){firebase.auth().signOut()}
+async function api(path,method,body){
+  const r=await fetch(API+path,{method:method||'GET',headers:{'Content-Type':'application/json',...(idToken?{Authorization:'Bearer '+idToken}:{})},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));return{status:r.status,d};
+}
+const taka=p=>'৳'+(p/100).toFixed(2);
+async function refresh(){
+  if(!idToken)return;
+  const{ d }=await api('/api/biz/me');
+  me=d;
+  if(d.is_admin){adminSec.classList.remove('hidden');loadAdmin()}
+  if(!d.client){dashSec.classList.add('hidden');topupSec.classList.add('hidden');return}
+  const c=d.client;
+  dashSec.classList.remove('hidden');topupSec.classList.remove('hidden');
+  dName.textContent=c.business_name;dStatus.textContent=c.status;
+  dBalance.textContent=taka(c.balance_paisa);
+  dTrial.textContent=c.trial_expires?('Free trial expiry: '+new Date(c.trial_expires).toLocaleString('bn-BD')):'';
+  siteState.textContent=c.site_active?'✅ Site active':'Site এখনো active হয়নি';
+  pageState.textContent=c.page_active?('✅ Page activation recorded: '+(c.page_url||'')):'Page activation হয়নি';
+  if(c.embed_key){embedBox.classList.remove('hidden');
+    embedCode.value='<script src="https://promosibd.netlify.app/bizbondhu-widget.js" data-key="'+c.embed_key+'"><\/script>';}
+  ledger.innerHTML='<table><tr><th>সময়</th><th>Type</th><th>Amount</th><th>Balance</th><th>Note</th></tr>'+
+    (d.ledger||[]).map(l=>`<tr><td>${l.created_at}</td><td>${l.type}</td><td>${taka(l.amount_paisa)}</td><td>${taka(l.balance_after_paisa)}</td><td>${l.note||''}</td></tr>`).join('')+'</table>';
+  myTopups.innerHTML=(d.topups||[]).map(t=>`<p>${taka(t.amount_paisa)} · ${t.method} · ${t.trxid} · <b>${t.status}</b></p>`).join('');
+}
+async function signup(){
+  if(!idToken){signupMsg.textContent='আগে Google login করুন।';return login()}
+  const{status,d}=await api('/api/biz/signup','POST',{business_name:bizName.value,site_url:siteUrl.value,page_url:pageUrl.value});
+  signupMsg.textContent=status===200?(d.trial_granted?'✅ Signup হয়েছে, ৳50 free trial যোগ হয়েছে!':'✅ তথ্য update হয়েছে।'):('হয়নি: '+(d.error||status));
+  refresh();
+}
+async function topup(){
+  const{status,d}=await api('/api/biz/topup','POST',{amount_taka:Number(tpAmount.value),method:tpMethod.value,trxid:tpTrxid.value});
+  topupMsg.textContent=status===200?'✅ Top-up pending — verify হলে balance যোগ হবে।':('হয়নি: '+(d.error||status));
+  refresh();
+}
+async function activate(kind){
+  const{status,d}=await api('/api/biz/activate','POST',{kind,page_url:pageUrl.value});
+  signupMsg.textContent=status===200?'✅ Activation হয়েছে।':('হয়নি: '+(d.error||status));
+  refresh();dashSec.scrollIntoView({behavior:'smooth'});
+}
+async function send(){
+  const t=msg.value.trim();if(!t)return;msg.value='';
+  chat.innerHTML+='<p><b>আপনি:</b> '+t.replace(/</g,'&lt;')+'</p>';
+  if(!idToken){chatMsg.textContent='আগে Google login + signup করুন।';return}
+  const{status,d}=await api('/api/biz/chat','POST',{prompt:t});
+  if(d.ok){chat.innerHTML+='<p><b>BizBondhu:</b> '+String(d.text).replace(/</g,'&lt;')+'</p>';chatMsg.textContent='Balance: '+taka(d.balance_paisa)}
+  else chatMsg.textContent=d.error||('Error '+status);
+  chat.scrollTop=chat.scrollHeight;refresh();
+}
+async function loadAdmin(){
+  const{d}=await api('/api/biz/admin/clients');
+  pendingTopups.innerHTML=(d.pending_topups||[]).length?(d.pending_topups.map(t=>`<p>${t.email} · ${taka(t.amount_paisa)} · ${t.method} · TrxID ${t.trxid}
+    <button onclick="approve(${t.id})">Approve</button><button class="warn" onclick="rejectTp(${t.id})">Reject</button></p>`).join('')):'<p>Pending নেই।</p>';
+  allClients.innerHTML='<table><tr><th>ব্যবসা</th><th>Email</th><th>Balance</th><th>Status</th><th>Site/Page</th><th></th></tr>'+
+    (d.clients||[]).map(c=>`<tr><td>${c.business_name||''}</td><td>${c.email}</td><td>${taka(c.balance_paisa)}</td><td>${c.status}</td><td>${c.site_active?'✅':'—'}/${c.page_active?'✅':'—'}</td>
+    <td><button class="grey" onclick="pauseClient('${c.email}','${c.status==='paused'?'active':'paused'}')">${c.status==='paused'?'Unpause':'Pause'}</button></td></tr>`).join('')+'</table>';
+}
+async function approve(id){await api('/api/biz/admin/topup-approve','POST',{id});loadAdmin();refresh()}
+async function rejectTp(id){await api('/api/biz/admin/topup-reject','POST',{id});loadAdmin()}
+async function pauseClient(email,status){await api('/api/biz/admin/pause','POST',{email,status});loadAdmin()}
+firebase.auth().onAuthStateChanged(async u=>{
+  if(u){idToken=await u.getIdToken();who.textContent='Login: '+u.email;loginBtn.classList.add('hidden');logoutBtn.classList.remove('hidden');refresh()}
+  else{idToken=null;who.textContent='Login করা নেই';loginBtn.classList.remove('hidden');logoutBtn.classList.add('hidden')}
+});
+</script></body></html>
