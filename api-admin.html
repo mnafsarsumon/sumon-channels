@@ -80,7 +80,7 @@ var PROVIDERS=[
  {id:"groq",label:"⚡ Groq",model:"meta-llama/llama-4-scout-17b-16e-instruct",note:"Priority 3"},
  {id:"openrouter",label:"🌐 OpenRouter",model:"google/gemini-2.5-flash",note:"Priority 4 — charge এড়াতে :free model ব্যবহার করুন"},
  {id:"claude",label:"🧠 Anthropic Claude",model:"claude-sonnet-4-5",note:"Optional — auto priority-র বাইরে"},
- {id:"youtube_client",label:"▶️ YouTube OAuth",model:"",note:"Model ঘরে Client ID, Key ঘরে Client Secret বসান"}
+ {id:"youtube_client",label:"▶️ YouTube OAuth",model:"",note:"Client ID আর Client Secret বসান, API key লাগবে না"}
 ];
 var $=function(id){return document.getElementById(id);};
 var statusEl=$("status");
@@ -97,9 +97,9 @@ PROVIDERS.forEach(function(p){
  div.innerHTML="<h3>"+esc(p.label)+"</h3>"+
   '<span class="pill" id="pill-'+p.id+'">⬜ status জানা নেই</span>'+
   '<p class="small">'+esc(p.note)+"</p>"+
-  '<label for="model-'+p.id+'">Model</label>'+
+  '<label for="model-'+p.id+'">'+(p.id==="youtube_client"?"Client ID":"Model")+'</label>'+
   '<input id="model-'+p.id+'" value="'+esc(p.model)+'" autocomplete="off">'+
-  '<label for="key-'+p.id+'">নতুন API key (hidden save হবে)</label>'+
+  '<label for="key-'+p.id+'">'+(p.id==="youtube_client"?"Client Secret (hidden save হবে)":"নতুন API key (hidden save হবে)")+'</label>'+
   '<input id="key-'+p.id+'" type="password" placeholder="Key paste করুন — save-এর পর আর দেখা যাবে না" autocomplete="off">'+
   '<div class="row"><button type="button" class="btn" data-save="'+p.id+'">💾 Save</button>'+
   '<button type="button" class="btn red" data-clear="'+p.id+'">🗑 Key মুছুন</button></div>';
