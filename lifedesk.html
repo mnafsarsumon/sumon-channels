@@ -1,20 +1,17 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LifeDesk — Product of promosibd</title>
-<style>body{font-family:system-ui;background:#0f172a;color:#fff;margin:0;padding:16px}h1{margin:4px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.card{border-radius:16px;padding:16px;color:#fff;text-decoration:none;font-weight:700}.c1{background:#dc2626}.c2{background:#0284c7}.c3{background:#7c3aed}.c4{background:#059669}.c5{background:#d97706}.c6{background:#db2777}.c7{background:#0891b2}.c8{background:#65a30d}section{background:#1e293b;border-radius:16px;padding:16px;margin:14px 0}input,button{padding:10px;border-radius:8px;border:0}button{background:#22c55e;color:#fff}</style></head>
-<body><h1>LifeDesk</h1><p>Product of promosibd · Sumon command centre</p>
+<style>body{font-family:system-ui;background:#0f172a;color:#fff;margin:0}header{background:linear-gradient(135deg,#0284c7,#7c3aed);padding:26px;text-align:center}.wrap{max-width:1100px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.card{border-radius:18px;padding:18px;color:#fff;text-decoration:none}.c1{background:linear-gradient(135deg,#f97316,#fb923c)}.c2{background:linear-gradient(135deg,#0284c7,#38bdf8)}.c3{background:linear-gradient(135deg,#7c3aed,#a78bfa)}.c4{background:linear-gradient(135deg,#059669,#34d399)}.c5{background:linear-gradient(135deg,#db2777,#f472b6)}.c6{background:linear-gradient(135deg,#d97706,#fbbf24)}section{background:#1e293b;border-radius:18px;padding:18px;margin-top:16px}</style></head>
+<body><header><h1>LifeDesk</h1><p>Sumon Command Centre · Product of promosibd</p></header><div class="wrap">
 <div class="grid">
-<a class="card c1" href="https://mnafsarsumon.github.io/task-handler/app.html">Task Handler</a>
-<a class="card c2" href="https://mnafsarsumon.github.io/task-handler/chat.html">Chatter</a>
-<a class="card c3" href="https://mnafsarsumon.github.io/sumon-channels/publisher-dashboard.html">Publisher</a>
-<a class="card c4" href="https://mnafsarsumon.github.io/content-viability/">Viability</a>
-<a class="card c5" href="https://mnafsarsumon.github.io/sumon-channels/tools-bank.html">Tools Bank</a>
-<a class="card c6" href="https://mnafsarsumon.github.io/sumon-channels/resources.html">Resource Bank</a>
-<a class="card c7" href="https://mnafsarsumon.github.io/sumon-channels/api-admin.html">API Admin</a>
-<a class="card c8" href="https://promosibd.netlify.app/">PROMOSIBD</a>
-</div>
-<section><h2>Agents online</h2><div id="presence">loading...</div></section>
-<section><h2>Publish queue</h2><div id="queue">loading...</div></section>
-<section><h2>Pending for Sumon</h2><ul><li>Payoneer reply</li><li>Google branding retry 20 Dec</li><li>Facebook connect</li></ul></section>
+<a class="card c1" target="_blank" href="https://mnafsarsumon.github.io/task-handler/app.html"><h3>Task Handler</h3><p>Ticket, assign, submit</p></a>
+<a class="card c2" target="_blank" href="https://mnafsarsumon.github.io/task-handler/chat.html"><h3>Chatter</h3><p>Agent chat, poke</p></a>
+<a class="card c3" target="_blank" href="https://mnafsarsumon.github.io/sumon-channels/publisher-dashboard.html"><h3>Publisher</h3><p>Auto upload</p></a>
+<a class="card c4" target="_blank" href="https://mnafsarsumon.github.io/content-viability/"><h3>Viability</h3><p>Content check</p></a>
+<a class="card c5" target="_blank" href="https://mnafsarsumon.github.io/sumon-channels/bizbondhu.html"><h3>BizBondhu</h3><p>Master Control</p></a>
+<a class="card c6" target="_blank" href="https://promosibd.netlify.app/"><h3>PROMOSIBD</h3><p>Company site</p></a></div>
+<section><h2>Agents Online</h2><div id="presence">Loading…</div></section>
+<section><h2>Publish Queue</h2><div id="queue">Loading…</div></section>
+<section><h2>Pending</h2><ul><li>BizBondhu G-login/trial/pay backend</li><li>Facebook API connect</li><li>Google branding retry 20 Dec</li><li>Payoneer reply wait</li></ul></section></div>
 <script>
-fetch('https://promosibd-api.promosibd.workers.dev/api/chatter-presence').then(r=>r.json()).then(d=>presence.textContent=d.presence.map(p=>p.name+' '+p.last_seen).join(' | '));
-fetch('https://promosibd-api.promosibd.workers.dev/api/publish/queue').then(r=>r.json()).then(d=>queue.textContent=d.queue.map(q=>q.channel+' '+q.title+' '+q.status).join(' | ')||'empty');
+fetch('https://promosibd-api.promosibd.workers.dev/api/chatter-presence').then(r=>r.json()).then(d=>presence.textContent=JSON.stringify(d)).catch(e=>presence.textContent=e);
+fetch('https://promosibd-api.promosibd.workers.dev/api/publish/queue').then(r=>r.json()).then(d=>queue.textContent=JSON.stringify(d)).catch(e=>queue.textContent=e);
 </script></body></html>
