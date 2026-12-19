@@ -561,6 +561,38 @@ export default{async fetch(r,e){
         return J(out,out.ok?200:402);
       }
 
+      
+      if(url.pathname==="/api/biz/channels"&&r.method==="POST"){
+        const client=await bizClientFromReq(e,r); if(!client)return J({ok:false,error:"আগে signin করুন"},401);
+        const b=await r.json().catch(()=>({}));
+        await e.DB.prepare("CREATE TABLE IF NOT EXISTS biz_channels(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT,channel TEXT,external_id TEXT,token TEXT,created_at TEXT DEFAULT (datetime('now')),UNIQUE(email,channel))").run();
+        await e.DB.prepare("INSERT INTO biz_channels(email,channel,external_id,token) VALUES(?,?,?,?) ON CONFLICT(email,channel) DO UPDATE SET external_id=excluded.external_id,token=excluded.token").bind(client.email,String(b.channel||"").slice(0,30),String(b.external_id||"").slice(0,100),String(b.token||"").slice(0,500)).run();
+        return J({ok:true,webhook:"https://promosibd-api.promosibd.workers.dev/api/biz/webhook",verify_token:"bizbondhu-"+client.email.split("@")[0]});
+      }
+      if(url.pathname==="/api/biz/webhook"&&r.method==="GET"){
+        const mode=url.searchParams.get("hub.mode"),tok=url.searchParams.get("hub.verify_token"),ch=url.searchParams.get("hub.challenge");
+        if(mode==="subscribe"&&tok&&tok.startsWith("bizbondhu-"))return new Response(ch||"",{status:200});
+        return new Response("forbidden",{status:403});
+      }
+      if(url.pathname==="/api/biz/webhook"&&r.method==="POST"){
+        const b=await r.json().catch(()=>({}));
+        try{
+          const entry=(b.entry||[])[0]||{};
+          const msg=((entry.messaging||[])[0])||{};
+          const text=msg.message&&msg.message.text;
+          const sender=msg.sender&&msg.sender.id;
+          const pageId=entry.id;
+          if(text&&sender){
+            await e.DB.prepare("CREATE TABLE IF NOT EXISTS biz_channels(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT,channel TEXT,external_id TEXT,token TEXT,created_at TEXT DEFAULT (datetime('now')),UNIQUE(email,channel))").run();
+            const ch=await e.DB.prepare("SELECT * FROM biz_channels WHERE external_id=?").bind(String(pageId||"")).first();
+            if(ch){
+              const reply=await bizAiReply(e,text,ch.email,ch.email)||"দুঃখিত, human-এর কাছে transfer করছি।";
+              await fetch("https://graph.facebook.com/v21.0/me/messages?access_token="+encodeURIComponent(ch.token),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipient:{id:sender},message:{text:reply.replace("[TRANSFER_TO_HUMAN]","")}})});
+            }
+          }
+        }catch{}
+        return J({ok:true});
+      }
       if(url.pathname==="/api/biz/trial-chat"&&r.method==="POST"){
         const b=await r.json().catch(()=>({}));
         const prompt=String(b.prompt||"").slice(0,4000);
