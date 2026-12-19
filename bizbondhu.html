@@ -34,7 +34,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;borde
 <button id="loginBtn" onclick="login()">Google দিয়ে Login / Signup</button>
 <button id="logoutBtn" class="grey hidden" onclick="logout()">Logout</button></header>
 <div class="wrap">
-<h2>আমার ব্যবসা</h2>
+<h2>Our Clients — BizBondhu Deployed On</h2>
 <div class="grid" id="ownBiz"></div>
 
 <section class="s-signup" id="signupSec"><h2>Client Signup — SaaS</h2>
@@ -69,6 +69,21 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;borde
 <label>TrxID</label><input id="tpTrxid" placeholder="Payment-এর TrxID">
 <button onclick="topup()">Top-up Submit করুন</button>
 <p class="msg" id="topupMsg"></p><div id="myTopups"></div></section>
+
+<section class="s-trial" id="trialSec"><h2>Trial করুন — BizBondhu Live</h2>
+<p>Login ছাড়াই BizBondhu-কে প্রশ্ন করুন। এটা আসল BizBondhu — নিজের ব্যবসায় বসালে আপনার ব্যবসার তথ্য দিয়েই উত্তর দেবে।</p>
+<div id="trialChat" style="background:#fff;border-radius:12px;padding:12px;min-height:120px"><p><b>BizBondhu:</b> আসসালামু আলাইকুম! আমি BizBondhu, promosibd-এর AI ব্যবসা-বন্ধু। আপনার ব্যবসা নিয়ে প্রশ্ন করুন — যেমন: তুমি কে, কি করতে পারো? আমি কিভাবে use করবো?</p></div>
+<div style="margin:8px 0"><button class="alt" onclick="trialAsk('তুমি কে, কি করতে পারো?')">তুমি কে, কি করতে পারো?</button>
+<button class="alt" onclick="trialAsk('আমি কিভাবে use করবো?')">আমি কিভাবে use করবো?</button>
+<button class="alt" onclick="trialAsk('আমার কাপড়ের ব্যবসা, আমার জন্য কি হবে?')">আমার কাপড়ের ব্যবসা</button>
+<button class="alt" onclick="trialAsk('দাম কত? Free trial আছে?')">দাম কত?</button>
+<button class="alt" onclick="trialAsk('তুমি কি 24/7 service দিবা? দিতে পারবা?')">24/7 service?</button>
+<button class="alt" onclick="trialAsk('Sales lead ধরতে পারবা?')">Sales lead?</button>
+<button class="alt" onclick="trialAsk('খরচ কত?')">খরচ কত?</button></div>
+<input id="trialMsg" placeholder="আপনার প্রশ্ন লিখুন..." onkeydown="if(event.key==='Enter')trialAsk()">
+<button onclick="trialAsk()">পাঠান</button>
+<button class="alt" onclick="trialVoice()">🎤 Voice</button>
+<p class="msg" id="trialStatus"></p></section>
 
 <section><h2>Chat Test (প্রতি reply ৳0.20 কাটবে)</h2>
 <div id="chat"><p><b>BizBondhu:</b> আসসালামু আলাইকুম! Login + signup করে message পাঠান, balance থেকে ৳0.20 কাটবে।</p></div>
@@ -131,6 +146,36 @@ async function activate(kind){
   signupMsg.textContent=status===200?'✅ Activation হয়েছে।':('হয়নি: '+(d.error||status));
   refresh();dashSec.scrollIntoView({behavior:'smooth'});
 }
+
+const BIZ_KNOWLEDGE=`তুমি BizBondhu, promosibd-এর AI ব্যবসা-বন্ধু chatbot। বাংলায় সহজভাবে উত্তর দাও, ছোট করে।
+তথ্য: BizBondhu ব্যবসার website আর Facebook Page-এ বসে customer-এর প্রশ্নের উত্তর দেয় 24/7 — দাম, product, delivery, order সব। প্রতিটা ব্যবসার নিজের তথ্য (product, দাম, delivery charge, phone) দিয়ে শেখানো হয়, এক ব্যবসার তথ্য আরেকটায় যায় না।
+দাম: প্রতি reply ৳0.20, minimum top-up ৳1,000 (bKash/Nagad/bank)। Signup-এ free trial ৳50 credit, 7 দিন।
+Use করার নিয়ম: 1) এই page-এ Google login, 2) ব্যবসার নাম/website/Page দিয়ে signup, সাথে সাথে free trial, 3) Site activation-এ embed code website-এ বসানো, Page activation request, 4) ব্যবসার তথ্য দিলে BizBondhu সেই অনুযায়ী উত্তর দেয়, balance থেকে প্রতি reply ৳0.20 কাটে, ledger-এ সব হিসাব দেখা যায়।
+কাপড়ের ব্যবসার জন্য: size, colour, দাম, delivery, cash on delivery — customer-এর এসব প্রশ্নের উত্তর BizBondhu দেবে, order নিতে সাহায্য করবে, রাতেও ঘুমাবে না।
+Our Clients — BizBondhu deployed on: Asteen Lifestyle, Biyeshadi, DropBazzar, ComboBazar, ShokolBazar, CactusBD।
+24/7 service: হ্যাঁ, BizBondhu ঘুমায় না — রাত ৩টায়ও customer-এর উত্তর দেয়, website/Page-এ সবসময় চালু থাকে (balance থাকলে)। Sales lead: customer-এর নাম, mobile number, কোন product চায় — এসব জিজ্ঞেস করে lead ধরে রাখতে পারে, যাতে ব্যবসায়ী পরে follow-up করতে পারে; order-এর তথ্যও সংগ্রহ করে। খরচ: প্রতি reply মাত্র ৳0.20, মাসে 1,000 reply হলে ৳200 — একজন staff-এর বেতনের চেয়ে অনেক কম। যোগাযোগ: promosibd@gmail.com, Mirpur, Dhaka 1216। জানা না থাকলে বানিয়ে বলবে না।`;
+async function trialAsk(q){
+  const t=(q||trialMsg.value).trim(); if(!t)return; trialMsg.value='';
+  trialChat.innerHTML+='<p><b>আপনি:</b> '+t.replace(/</g,'&lt;')+'</p>';
+  trialStatus.textContent='BizBondhu লিখছে...';
+  try{
+    const r=await fetch(API+'/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:BIZ_KNOWLEDGE+'\n\nCustomer-এর প্রশ্ন: '+t})});
+    const d=await r.json().catch(()=>({}));
+    const ans=d.text||d.reply||d.answer||d.error||'দুঃখিত, এখন উত্তর দিতে পারছি না। আবার চেষ্টা করুন।';
+    trialChat.innerHTML+='<p><b>BizBondhu:</b> '+String(ans).replace(/</g,'&lt;').replace(/\n/g,'<br>')+'</p>';
+    trialStatus.textContent='';
+  }catch(e){trialStatus.textContent='Network error, আবার চেষ্টা করুন।'}
+  trialChat.scrollTop=trialChat.scrollHeight;
+}
+function trialVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){trialStatus.textContent='এই browser-এ voice input নেই, লিখে পাঠান।';return}
+  const rec=new SR(); rec.lang='bn-BD';
+  rec.onresult=e=>{trialMsg.value=e.results[0][0].transcript};
+  rec.onerror=()=>{trialStatus.textContent='Voice শোনা যায়নি, আবার বলুন।'};
+  rec.start(); trialStatus.textContent='শুনছি... বলুন';
+}
+
 async function send(){
   const t=msg.value.trim();if(!t)return;msg.value='';
   chat.innerHTML+='<p><b>আপনি:</b> '+t.replace(/</g,'&lt;')+'</p>';

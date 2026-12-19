@@ -51,16 +51,21 @@ async function bizAiReply(e,prompt,businessName){
     try{
       let text="";
       if(prov==="gemini"){
-        const model=row.model||"gemini-2.5-flash";
-        const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(row.api_key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:sys}]}]})});
-        const d=await res.json(); if(!res.ok)continue;
-        text=(((d.candidates||[])[0]||{}).content||{}).parts?d.candidates[0].content.parts.map(x=>x.text||"").join(""):"";
+        for(const model of [row.model,"gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"].filter(Boolean)){
+          const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(row.api_key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:sys}]}]})});
+          const d=await res.json().catch(()=>({})); if(!res.ok)continue;
+          text=(((d.candidates||[])[0]||{}).content||{}).parts?d.candidates[0].content.parts.map(x=>x.text||"").join(""):"";
+          if(text)break;
+        }
       }else{
         const base=prov==="openai"?"https://api.openai.com/v1":prov==="groq"?"https://api.groq.com/openai/v1":"https://openrouter.ai/api/v1";
-        const model=row.model||(prov==="openai"?"gpt-4o-mini":prov==="groq"?"llama-3.3-70b-versatile":"google/gemini-2.5-flash:free");
-        const res=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+row.api_key},body:JSON.stringify({model,messages:[{role:"user",content:sys}]})});
-        const d=await res.json(); if(!res.ok)continue;
-        text=((d.choices||[])[0]||{}).message&&d.choices[0].message.content||"";
+        const models=[row.model,...(prov==="openai"?["gpt-4o-mini"]:prov==="groq"?["llama-3.3-70b-versatile","llama-3.1-8b-instant"]:["google/gemini-2.5-flash:free","meta-llama/llama-3.3-70b-instruct:free","deepseek/deepseek-chat-v3-0324:free"])].filter(Boolean);
+        for(const model of models){
+          const res=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+row.api_key},body:JSON.stringify({model,messages:[{role:"user",content:sys}]})});
+          const d=await res.json().catch(()=>({})); if(!res.ok)continue;
+          text=((d.choices||[])[0]||{}).message&&d.choices[0].message.content||"";
+          if(text)break;
+        }
       }
       if(text)return text;
     }catch{}
@@ -136,16 +141,21 @@ export default{async fetch(r,e){
           try{
             let text="";
             if(prov==="gemini"){
-              const model=row.model||"gemini-2.5-flash";
-              const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(row.api_key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-              const d=await res.json(); if(!res.ok)throw new Error("http "+res.status);
-              text=(((d.candidates||[])[0]||{}).content||{}).parts?d.candidates[0].content.parts.map(x=>x.text||"").join(""):""||"";
+              for(const model of [row.model,"gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"].filter(Boolean)){
+                const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(row.api_key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+                const d=await res.json().catch(()=>({}));
+                if(res.ok){text=(((d.candidates||[])[0]||{}).content||{}).parts?d.candidates[0].content.parts.map(x=>x.text||"").join(""):""; if(text)break;}
+              }
+              if(!text)throw new Error("gemini models fail");
             }else{
               const base=prov==="openai"?"https://api.openai.com/v1":prov==="groq"?"https://api.groq.com/openai/v1":"https://openrouter.ai/api/v1";
-              const model=row.model||(prov==="openai"?"gpt-4o-mini":prov==="groq"?"llama-3.3-70b-versatile":"google/gemini-2.5-flash:free");
-              const res=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+row.api_key},body:JSON.stringify({model,messages:[{role:"user",content:prompt}]})});
-              const d=await res.json(); if(!res.ok)throw new Error("http "+res.status);
-              text=((d.choices||[])[0]||{}).message&&d.choices[0].message.content||"";
+              const models=[row.model,...(prov==="openai"?["gpt-4o-mini"]:prov==="groq"?["llama-3.3-70b-versatile","llama-3.1-8b-instant"]:["google/gemini-2.5-flash:free","meta-llama/llama-3.3-70b-instruct:free","deepseek/deepseek-chat-v3-0324:free"])].filter(Boolean);
+              for(const model of models){
+                const res=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+row.api_key},body:JSON.stringify({model,messages:[{role:"user",content:prompt}]})});
+                const d=await res.json().catch(()=>({}));
+                if(res.ok){text=((d.choices||[])[0]||{}).message&&d.choices[0].message.content||""; if(text)break;}
+              }
+              if(!text)throw new Error(prov+" models fail");
             }
             if(text)return J({ok:true,provider:prov,text});
             tried.push(prov+":empty");
