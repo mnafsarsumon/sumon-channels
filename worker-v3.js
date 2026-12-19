@@ -85,6 +85,307 @@ async function bizChargeChat(e,client,prompt){
   return {ok:true,text,balance_paisa:bal,charged_paisa:BIZ_PRICE_PAISA};
 }
 
+// ===== LifeDesk backend (20 Dec 2026) =====
+// Netlify static copy POSTs {action,args} to ./actions; _redirects proxies
+// to /api/lifedesk/actions here. Envelope matches @hatch/space-sdk client:
+// success {data:...}, failure {error:"..."} with non-200.
+// Lock: PIN stored only as salted PBKDF2 hash in ld_kv. Successful
+// setup/verify/redeem sets an HttpOnly session cookie (token hash stored);
+// every other action requires that cookie once a PIN is set, so the public
+// endpoint cannot be read around the lock screen.
+const LD_OWNER="promosibd@gmail.com";
+const LD_MAX=5, LD_PAUSE=5*60*1000;
+async function ldTables(e){
+  await e.DB.prepare("CREATE TABLE IF NOT EXISTS ld_kv(key TEXT PRIMARY KEY,value TEXT)").run();
+  await e.DB.prepare("CREATE TABLE IF NOT EXISTS ld_rows(id INTEGER PRIMARY KEY AUTOINCREMENT,collection TEXT,data TEXT,created_at TEXT DEFAULT (datetime('now')))").run();
+}
+async function ldKvGet(e,k){const r=await e.DB.prepare("SELECT value FROM ld_kv WHERE key=?").bind(k).first();return r?r.value:null}
+async function ldKvSet(e,k,v){await e.DB.prepare("INSERT INTO ld_kv(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k,String(v)).run()}
+async function ldAll(e,c){const rows=(await e.DB.prepare("SELECT id,data FROM ld_rows WHERE collection=? ORDER BY id ASC").bind(c).all()).results||[];return rows.map(r=>({id:r.id,...JSON.parse(r.data||"{}")}))}
+async function ldInsert(e,c,obj){const info=await e.DB.prepare("INSERT INTO ld_rows(collection,data) VALUES(?,?)").bind(c,JSON.stringify(obj)).run();return info.meta.last_row_id}
+async function ldUpdate(e,c,id,patch){const r=await e.DB.prepare("SELECT data FROM ld_rows WHERE collection=? AND id=?").bind(c,id).first();if(!r)return false;const o={...JSON.parse(r.data||"{}"),...patch};await e.DB.prepare("UPDATE ld_rows SET data=? WHERE collection=? AND id=?").bind(JSON.stringify(o),c,id).run();return true}
+async function ldDelete(e,c,id){await e.DB.prepare("DELETE FROM ld_rows WHERE collection=? AND id=?").bind(c,id).run()}
+const ldNow=()=>new Date().toISOString();
+const ldHex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
+async function ldHashPin(pin){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:100000,hash:"SHA-256"},key,256);
+  return "pbkdf2$100000$"+ldHex(salt)+"$"+ldHex(bits);
+}
+async function ldVerifyPin(pin,stored){
+  const p=String(stored||"").split("$");if(p.length!==4)return false;
+  const salt=Uint8Array.from(p[2].match(/../g).map(h=>parseInt(h,16)));
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:Number(p[1])||100000,hash:"SHA-256"},key,256);
+  return ldHex(bits)===p[3];
+}
+async function ldLock(e){try{return JSON.parse(await ldKvGet(e,"lock")||"null")}catch{return null}}
+async function ldSaveLock(e,l){await ldKvSet(e,"lock",JSON.stringify(l))}
+async function ldSessionCookie(e){
+  const tok=ldHex(crypto.getRandomValues(new Uint8Array(32)));
+  const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(tok));
+  await ldKvSet(e,"session_hash",ldHex(h));
+  return "ld_session="+tok+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000";
+}
+async function ldAuthed(e,req){
+  const m=(req.headers.get("Cookie")||"").match(/ld_session=([a-f0-9]{64})/);
+  if(!m)return false;
+  const stored=await ldKvGet(e,"session_hash");if(!stored)return false;
+  const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(m[1]));
+  return ldHex(h)===stored;
+}
+const LD_PUBLIC=new Set(["getLockStatus","setupBoardLock","verifyBoardLock","requestBoardLockReset","requestPinReset","redeemPinReset"]);
+const ldHolder=d=>({assign_akash:"আকাশ",assign_nil:"নীল",assign_moni:"মনি",assign_owner:"Md."}[d]||null);
+function ldTicket(t,atts){return{id:t.id,ticketCode:t.ticketCode||("T-"+t.id),title:t.title||"",project:t.project||"—",assignee:t.assignee||"",status:t.status||"open",report:t.report||"",channel:t.channel||"",guideline:t.guideline||"",resources:t.resources||"",tools:t.tools||"",deliverable:t.deliverable||"",publishTargets:t.publishTargets||"",language:t.language||"",priority:t.priority||"normal",deadline:t.deadline||"",loginRef:t.loginRef||"",submissionLink:t.submissionLink||"",followupAt:t.followupAt||null,attachments:atts||[],createdAt:t.createdAt||ldNow(),updatedAt:t.updatedAt||t.createdAt||ldNow()}}
+async function ldAction(e,req,action,a){
+  await ldTables(e);
+  const lock=await ldLock(e);
+  const isSet=!!(lock&&lock.pinHash);
+  if(!LD_PUBLIC.has(action)){
+    if(!isSet)throw new Error("আগে Master Owner-এর PIN/password set করুন।");
+    if(!(await ldAuthed(e,req)))throw new Error("Board locked — আগে PIN দিয়ে unlock করুন।");
+  }
+  switch(action){
+    case "getLockStatus":return{data:{ownerEmail:LD_OWNER,isSet,lockedUntil:lock&&lock.lockedUntil&&lock.lockedUntil>Date.now()?new Date(lock.lockedUntil).toISOString():null,attemptsLeft:isSet?Math.max(0,LD_MAX-(lock.failedAttempts||0)):LD_MAX}};
+    case "setupBoardLock":{
+      if(isSet)throw new Error("Lock আগেই set করা আছে — বদলাতে হলে বর্তমান PIN দিয়ে change করুন, অথবা reset চান।");
+      const pin=String(a.pin||"");if(pin.length<4||pin.length>64)throw new Error("PIN/password ৪–৬৪ অক্ষরের হতে হবে।");
+      await ldSaveLock(e,{pinHash:await ldHashPin(pin),failedAttempts:0,lockedUntil:null});
+      return{data:{ok:true},cookie:await ldSessionCookie(e)};
+    }
+    case "verifyBoardLock":{
+      if(!isSet)return{data:{ok:false,lockedUntil:null,attemptsLeft:0,message:"এখনো কোনো PIN/password set করা হয়নি — আগে Master Owner-এর lock set করুন।"}};
+      if(lock.lockedUntil&&lock.lockedUntil>Date.now())return{data:{ok:false,lockedUntil:new Date(lock.lockedUntil).toISOString(),attemptsLeft:0,message:"অনেকবার ভুল চেষ্টা হয়েছে — নিরাপত্তার জন্য gate কিছুক্ষণ বন্ধ আছে। একটু পরে আবার চেষ্টা করুন।"}};
+      if(await ldVerifyPin(String(a.pin||""),lock.pinHash)){
+        await ldSaveLock(e,{...lock,failedAttempts:0,lockedUntil:null});
+        return{data:{ok:true,lockedUntil:null,attemptsLeft:LD_MAX,message:"Unlocked"},cookie:await ldSessionCookie(e)};
+      }
+      const att=(lock.failedAttempts||0)+1;
+      if(att>=LD_MAX){const until=Date.now()+LD_PAUSE;await ldSaveLock(e,{...lock,failedAttempts:0,lockedUntil:until});
+        return{data:{ok:false,lockedUntil:new Date(until).toISOString(),attemptsLeft:0,message:"৫ বার ভুল PIN/password — নিরাপত্তার জন্য gate ৫ মিনিট বন্ধ থাকবে।"}};}
+      await ldSaveLock(e,{...lock,failedAttempts:att});
+      return{data:{ok:false,lockedUntil:null,attemptsLeft:LD_MAX-att,message:"ভুল PIN/password — আর "+(LD_MAX-att)+" বার চেষ্টা বাকি, তারপর gate ৫ মিনিট বন্ধ হয়ে যাবে।"}};
+    }
+    case "changeBoardLock":{
+      if(!isSet)throw new Error("এখনো কোনো lock set করা হয়নি — আগে set করুন।");
+      if(!(await ldVerifyPin(String(a.currentPin||""),lock.pinHash)))throw new Error("বর্তমান PIN/password মিলল না — নতুন PIN set করা হয়নি।");
+      const np=String(a.newPin||"");if(np.length<4||np.length>64)throw new Error("PIN/password ৪–৬৪ অক্ষরের হতে হবে।");
+      await ldSaveLock(e,{pinHash:await ldHashPin(np),failedAttempts:0,lockedUntil:null});
+      return{data:{ok:true},cookie:await ldSessionCookie(e)};
+    }
+    case "requestBoardLockReset":{
+      const items=await ldAll(e,"pending");
+      const ex=items.find(i=>i.project==="LifeDesk Board Lock");
+      if(ex)return{data:{ok:true,alreadyPending:true}};
+      await ldInsert(e,"pending",{who:"নীল",toWhom:"Md.",dateText:new Date().toLocaleDateString("en-GB",{timeZone:"Asia/Dhaka"}),timeText:"",project:"LifeDesk Board Lock",purpose:"Board lock-এর PIN/password ভুলে গেছেন — reset চাই",softUrl:"LifeDesk — Board Lock",pageName:"Lock screen",sortOrder:items.length+1,round:1,holder:"Md.",createdAt:ldNow()});
+      return{data:{ok:true,alreadyPending:false}};
+    }
+    case "requestPinReset":{
+      if(!isSet)throw new Error("এখনো কোনো PIN/password set করা হয়নি — reset-এর দরকার নেই, lock screen থেকেই প্রথম PIN set করুন।");
+      // No mail sender on Worker: token issued, delivery via parent agent.
+      const tok=ldHex(crypto.getRandomValues(new Uint8Array(32)));
+      await ldKvSet(e,"pin_reset",JSON.stringify({hash:await ldHashPin(tok),expiresAt:Date.now()+30*60*1000,attempts:0,createdAt:Date.now()}));
+      return{data:{ok:true,email:LD_OWNER,expiresAt:new Date(Date.now()+30*60*1000).toISOString(),deliveryTaskId:null}};
+    }
+    case "redeemPinReset":{
+      if(!isSet)return{data:{ok:false,lockedUntil:null,attemptsLeft:0,message:"এখনো কোনো PIN/password set করা হয়নি — এই link দিয়ে reset করার কিছু নেই।"}};
+      let rec=null;try{rec=JSON.parse(await ldKvGet(e,"pin_reset")||"null")}catch{}
+      if(!rec||rec.expiresAt<=Date.now())return{data:{ok:false,lockedUntil:null,attemptsLeft:0,message:"কোনো চালু reset link নেই — মেয়াদ শেষ বা আগেই ব্যবহার হয়েছে।"}};
+      if(!(await ldVerifyPin(String(a.token||""),rec.hash))){
+        rec.attempts=(rec.attempts||0)+1;
+        if(rec.attempts>=5)await ldKvSet(e,"pin_reset","null");else await ldKvSet(e,"pin_reset",JSON.stringify(rec));
+        return{data:{ok:false,lockedUntil:null,attemptsLeft:Math.max(0,5-rec.attempts),message:"Reset link-টা মিলল না।"}};
+      }
+      const np=String(a.newPin||"");if(np.length<4||np.length>64)throw new Error("PIN/password ৪–৬৪ অক্ষরের হতে হবে।");
+      await ldSaveLock(e,{pinHash:await ldHashPin(np),failedAttempts:0,lockedUntil:null});
+      await ldKvSet(e,"pin_reset","null");
+      return{data:{ok:true,lockedUntil:null,attemptsLeft:LD_MAX,message:"নতুন PIN/password set হয়ে গেছে — board unlock হলো।"},cookie:await ldSessionCookie(e)};
+    }
+    case "listPendingItems":{
+      const items=await ldAll(e,"pending"),decs=await ldAll(e,"decisions"),coms=await ldAll(e,"comments");
+      const mapped=items.map(it=>{
+        const mine=decs.filter(d=>d.pendingItemId===it.id).sort((x,y)=>y.id-x.id);
+        const cur=mine.find(d=>!it.lastResetAt||d.decidedAt>it.lastResetAt);
+        return{id:it.id,who:it.who||"",toWhom:it.toWhom||"",dateText:it.dateText||"",timeText:it.timeText||"",project:it.project||"",purpose:it.purpose||"",softUrl:it.softUrl||"—",pageName:it.pageName||"—",sortOrder:it.sortOrder||0,createdAt:it.createdAt||ldNow(),currentDecision:cur?cur.decision:"pending",decidedAt:cur?cur.decidedAt:null,decisionCount:mine.length,comments:coms.filter(c=>c.pendingItemId===it.id).map(c=>({id:c.id,comment:c.comment,createdAt:c.createdAt})),attachments:[],round:it.round||1,rectifiedAt:it.rectifiedAt||null,holder:it.holder||"নীল",reopenedAt:it.reopenedAt||null};
+      }).sort((x,y)=>((x.currentDecision==="pending"?0:1)-(y.currentDecision==="pending"?0:1))||x.sortOrder-y.sortOrder);
+      return{data:{items:mapped,totalPending:mapped.filter(m=>m.currentDecision==="pending").length}};
+    }
+    case "addPendingItem":{
+      const items=await ldAll(e,"pending");
+      const id=await ldInsert(e,"pending",{who:a.who||"নীল",toWhom:a.toWhom||"Md.",dateText:a.dateText||"",timeText:a.timeText||"",project:a.project||"",purpose:a.purpose||"",softUrl:a.softUrl||"—",pageName:a.pageName||"—",sortOrder:a.sortOrder??items.length+1,round:1,holder:a.holder||"নীল",createdAt:ldNow()});
+      return{data:{id}};
+    }
+    case "recordDecision":{
+      const items=await ldAll(e,"pending");const it=items.find(i=>i.id===a.pendingItemId);
+      if(!it)throw new Error("Pending item not found");
+      const decidedAt=ldNow();
+      const id=await ldInsert(e,"decisions",{pendingItemId:a.pendingItemId,decision:a.decision,decidedAt});
+      const h=ldHolder(a.decision);
+      if(h)await ldUpdate(e,"pending",it.id,{holder:h});
+      return{data:{id,decidedAt}};
+    }
+    case "listDecisions":{
+      const decs=(await ldAll(e,"decisions")).sort((x,y)=>y.id-x.id).slice(0,a.limit||100);
+      const items=await ldAll(e,"pending");
+      return{data:{decisions:decs.map(d=>{const it=items.find(i=>i.id===d.pendingItemId)||{};return{id:d.id,pendingItemId:d.pendingItemId,project:it.project||"—",purpose:it.purpose||"—",who:it.who||"—",decision:d.decision,decidedAt:d.decidedAt}})}};
+    }
+    case "resetDecision":{
+      const items=await ldAll(e,"pending");const it=items.find(i=>i.id===a.pendingItemId);
+      if(!it)throw new Error("Pending item not found");
+      await ldUpdate(e,"pending",it.id,{lastResetAt:ldNow(),round:(it.round||1)+1});
+      return{data:{ok:true}};
+    }
+    case "addComment":{
+      const id=await ldInsert(e,"comments",{pendingItemId:a.pendingItemId,comment:String(a.comment||"").slice(0,1000),createdAt:ldNow()});
+      return{data:{id,createdAt:ldNow()}};
+    }
+    case "listComments":{
+      const coms=(await ldAll(e,"comments")).sort((x,y)=>y.id-x.id).slice(0,a.limit||100);
+      const items=await ldAll(e,"pending");
+      return{data:{comments:coms.map(c=>{const it=items.find(i=>i.id===c.pendingItemId)||{};return{id:c.id,pendingItemId:c.pendingItemId,project:it.project||"—",purpose:it.purpose||"—",who:it.who||"—",comment:c.comment,createdAt:c.createdAt}})}};
+    }
+    case "listBoard":{
+      const secs=await ldAll(e,"boardSections"),cards=await ldAll(e,"boardCards");
+      return{data:{sections:secs.map(s=>({id:s.id,title:s.title||"",sub:s.sub||"",cards:cards.filter(c=>c.sectionId===s.id).map(c=>({id:c.id,title:c.title||"",badge:c.badge||"",badgeClass:c.badgeClass||"",accent:c.accent||"#0a5c48",cardType:c.cardType||"professional",desc:c.desc||c.description||"",facts:c.facts||[],links:c.links||[]}))}))}};
+    }
+    case "getHubState":{
+      const tickets=await ldAll(e,"tickets");
+      return{data:{tickets:tickets.map(t=>ldTicket(t)),lastSync:await ldKvGet(e,"hub_last_sync"),openCount:tickets.filter(t=>(t.status||"open")!=="done").length}};
+    }
+    case "listTickets":{const t=await ldAll(e,"tickets");return{data:{tickets:t.map(x=>ldTicket(x))}}}
+    case "addTicket":{
+      const tickets=await ldAll(e,"tickets");
+      const code=a.ticketCode||("T-"+(tickets.length+1));
+      const id=await ldInsert(e,"tickets",{...a,ticketCode:code,status:a.status||"open",createdAt:ldNow(),updatedAt:ldNow()});
+      return{data:{id,ticketCode:code}};
+    }
+    case "updateTicket":{
+      const {id,...patch}=a;
+      const ok=await ldUpdate(e,"tickets",id,{...patch,updatedAt:ldNow()});
+      if(!ok)throw new Error("Ticket not found");
+      return{data:{ok:true}};
+    }
+    case "followUpTicket":{
+      const mid=await ldInsert(e,"teamMessages",{authorKey:"nil",kind:"message",audience:"all",body:"Follow-up: "+(a.ticketCode||a.id||""),mentions:[],pinned:false,status:"open",ticketCode:a.ticketCode||"",createdAt:ldNow(),updatedAt:ldNow()});
+      return{data:{ok:true,messageId:mid}};
+    }
+    case "distributeTask":{
+      const codes=[];
+      for(const asg of (a.assignees||["nil"])){
+        const tickets=await ldAll(e,"tickets");
+        const code="T-"+(tickets.length+1);
+        await ldInsert(e,"tickets",{ticketCode:code,title:a.title||"",project:a.project||"Content Distribution",assignee:asg,status:"open",report:a.note||"",channel:a.channel||"",guideline:a.guideline||"",resources:a.resources||"",tools:a.tools||"",deliverable:a.deliverable||"",publishTargets:a.publishTargets||"",language:a.language||"",priority:a.priority||"normal",deadline:a.deadline||"",loginRef:a.loginRef||"",createdAt:ldNow(),updatedAt:ldNow()});
+        codes.push(code);
+      }
+      return{data:{ok:true,ticketCodes:codes,ticketCode:codes[0]||"",messageId:0}};
+    }
+    case "listInboxItems":{const items=await ldAll(e,"inbox");return{data:{items:items.map(i=>({id:i.id,source:i.source||"Other",title:i.title||"",note:i.note||"",link:i.link||"",status:i.status||"open",createdAt:i.createdAt||ldNow()}))}}}
+    case "addInboxItem":{const id=await ldInsert(e,"inbox",{source:a.source||"Other",title:a.title||"",note:a.note||"",link:a.link||"",status:"open",createdAt:ldNow()});return{data:{id}}}
+    case "markInboxDone":{await ldUpdate(e,"inbox",a.id,{status:a.done?"done":"open"});return{data:{ok:true}}}
+    case "listHosting":{
+      const accs=await ldAll(e,"hosting");
+      return{data:{accounts:accs.map(x=>({id:x.id,accountKey:x.accountKey||"",title:x.title||"",primaryDomain:x.primaryDomain||"",accent:x.accent||"#0a5c48",badge:x.badge||"",badgeClass:x.badgeClass||"",desc:x.desc||x.description||"",totalCapacity:x.totalCapacity||"—",usedText:x.usedText||"—",lastAutoUpdate:x.lastAutoUpdate||null,sites:x.sites||[],slices:x.slices||[]}))}};
+    }
+    case "getAgentCredits":{
+      const agents=await ldAll(e,"agentCredits");
+      return{data:{refreshedAtText:await ldKvGet(e,"agent_credits_refreshed"),agents:agents.map(x=>({id:x.id,agentKey:x.agentKey||"",name:x.name||"",email:x.email||"",plan:x.plan||"Free",weeklyUsedPct:x.weeklyUsedPct||0,weeklyResetText:x.weeklyResetText||"",poolUsedPct:x.poolUsedPct||0,poolLeftText:x.poolLeftText||"",updatedAt:x.updatedAt||ldNow()}))}};
+    }
+    case "getAiToolCredits":{
+      const tools=await ldAll(e,"aiTools");
+      return{data:{refreshedAtText:await ldKvGet(e,"ai_tools_refreshed"),tools:tools.map(x=>({id:x.id,toolKey:x.toolKey||"",name:x.name||"",account:x.account||"",plan:x.plan||"",accent:x.accent||"#0a5c48",updatedText:x.updatedText||"",updatedAt:x.updatedAt||ldNow(),lines:(x.lines||[]).map((l,i)=>({id:l.id||i+1,label:l.label||"",detail:l.detail||"",usedPct:l.usedPct??null,refreshText:l.refreshText||""}))}))}};
+    }
+    case "getTodayProductions":{
+      const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka"}).format(new Date());
+      const label=new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+      const rows=await ldAll(e,"productions");
+      const todays=rows.filter(r=>r.prodDate===today),ongoing=rows.filter(r=>r.prodDate!==today&&["in_progress","ready","ready_review"].includes(r.status));
+      const group=list=>{const g=[];for(const r of list){let x=g.find(y=>y.channel===r.channel);if(!x){x={channel:r.channel,items:[]};g.push(x)}x.items.push({id:r.id,prodDate:r.prodDate,channel:r.channel,title:r.title||"",status:r.status||"in_progress",note:r.note||"",link:r.link||"",dateLabel:r.prodDate})}return g};
+      return{data:{today,todayLabel:label,totalCount:todays.length,channelCount:new Set(todays.map(r=>r.channel)).size,groups:group(todays),ongoingCount:ongoing.length,ongoingGroups:group(ongoing)}};
+    }
+    case "getChannelStats":{
+      const stats=await ldAll(e,"channelStats");
+      return{data:{stats:stats.map(x=>({id:x.id,channelKey:x.channelKey||"",subscribers:x.subscribers||"—",newSubscribers:x.newSubscribers||"—",views:x.views||"—",watchTime:x.watchTime||"—",updatedText:x.updatedText||"তথ্য আসেনি এখনো"}))}};
+    }
+    case "getBanks":{
+      const banks=await ldAll(e,"banks");
+      return{data:{banks:banks.map(b=>({bankKey:b.bankKey||"",name:b.name||"",bnLabel:b.bnLabel||"",emoji:b.emoji||"🗄️",accent:b.accent||"#0a5c48",count:b.count||0,sizeText:b.sizeText||"",description:b.description||"",listedEntries:b.listedEntries||0,subCounts:b.subCounts||[]})),totalCount:banks.reduce((s,b)=>s+(b.count||0),0),syncedAtText:(await ldKvGet(e,"banks_synced_at"))||""}};
+    }
+    case "getBankFiles":{
+      let files=(await ldAll(e,"bankFiles")).filter(f=>f.bankKey===a.bankKey);
+      if(a.query)files=files.filter(f=>(f.name||"").toLowerCase().includes(String(a.query).toLowerCase()));
+      const total=files.length;
+      files=files.slice(a.offset||0,(a.offset||0)+(a.limit||50));
+      return{data:{total,files:files.map(f=>({id:f.id,subBank:f.subBank||"",name:f.name||"",group:f.group||f.groupLabel||"",path:f.path||"",sizeText:f.sizeText||"",dateText:f.dateText||"",status:f.status||"",note:f.note||"",fileCount:f.fileCount||1,sourceIndex:f.sourceIndex||""}))}};
+    }
+    case "getLiveFeed":{
+      const sites=await ldAll(e,"siteMetrics");
+      return{data:{sites:sites.map(x=>({id:x.id,siteKey:x.siteKey||"",name:x.name||"",domain:x.domain||"",url:x.url||"",status:x.status||"building",accent:x.accent||"#0a5c48",newVisitor:x.newVisitor||"—",registerCount:x.registerCount||"—",totalTime:x.totalTime||"—",conversation:x.conversation||"—",origin:x.origin||"—",gender:x.gender||"—",location:x.location||"—",gadgets:x.gadgets||"—",auditNote:x.auditNote||"audit চলছে — সংখ্যা এখনো আসেনি",updatedText:x.updatedText||""})),channels:[]}};
+    }
+    case "listTeamMessages":{
+      const msgs=(await ldAll(e,"teamMessages")).slice(-(a.limit||200));
+      const names={owner:"আপনি (Owner)",nil:"নীল",akash:"আকাশ",moni:"মনি",mukta:"মুক্তা"};
+      return{data:{messages:msgs.map(m=>({id:m.id,authorKey:m.authorKey||"owner",authorName:names[m.authorKey]||"আপনি (Owner)",kind:m.kind||"message",audience:m.audience||"all",body:m.body||"",parentId:m.parentId||null,parentAuthorName:"",parentBody:"",mentions:m.mentions||[],forwardedFrom:m.forwardedFrom||"",forwardedFromId:m.forwardedFromId||null,pinned:!!m.pinned,status:m.status||"open",ticketCode:m.ticketCode||"",attachments:[],createdAt:m.createdAt||ldNow(),updatedAt:m.updatedAt||m.createdAt||ldNow()})),total:msgs.length,openSharedTasks:msgs.filter(m=>m.kind==="shared_task"&&m.status!=="done").length,pinnedCount:msgs.filter(m=>m.pinned).length}};
+    }
+    case "postTeamMessage":{
+      const body=String(a.body||"");
+      const mentions=[];const alias={nil:["@নীল","@nil"],akash:["@আকাশ","@akash"],moni:["@মনি","@moni"],mukta:["@মুক্তা","@mukta"],owner:["@আপনি","@owner"]};
+      for(const k in alias)if(alias[k].some(x=>body.toLowerCase().includes(x)))mentions.push(k);
+      let ticketCode="";
+      if(a.createTicket){
+        const tickets=await ldAll(e,"tickets");ticketCode="T-"+(tickets.length+1);
+        await ldInsert(e,"tickets",{ticketCode,title:body.slice(0,120),project:"Bondhu Chat",assignee:a.ticketAssignee||a.audience||"nil",status:"open",createdAt:ldNow(),updatedAt:ldNow()});
+      }
+      const id=await ldInsert(e,"teamMessages",{authorKey:a.authorKey||"owner",kind:a.kind||"message",audience:a.audience||"all",body,parentId:a.parentId||null,mentions,pinned:!!a.pinned,status:"open",ticketCode,createdAt:ldNow(),updatedAt:ldNow()});
+      return{data:{id,ticketCode,mentions}};
+    }
+    case "updateTeamMessage":{const{id,...patch}=a;await ldUpdate(e,"teamMessages",id,{...patch,updatedAt:ldNow()});return{data:{ok:true}}}
+    case "deleteTeamMessage":{await ldDelete(e,"teamMessages",a.id);return{data:{ok:true}}}
+    case "listLoginBank":{
+      const entries=await ldAll(e,"loginBank");
+      return{data:{entries:entries.map(x=>({id:x.id,service:x.service||"",account:x.account||"",holder:x.holder||"",channel:x.channel||"",allowedUsers:x.allowedUsers||"all",vaultStatus:x.vaultStatus||"pending",note:x.note||"",useCount:x.useCount||0,lastUsedBy:x.lastUsedBy||"",lastUsedAt:x.lastUsedAt||null,updatedAt:x.updatedAt||ldNow()}))}};
+    }
+    case "upsertLoginBankEntry":{
+      if(a.id){const{id,...patch}=a;await ldUpdate(e,"loginBank",id,{...patch,updatedAt:ldNow()});return{data:{id}}}
+      const id=await ldInsert(e,"loginBank",{...a,useCount:0,lastUsedBy:"",lastUsedAt:null,updatedAt:ldNow()});
+      return{data:{id}};
+    }
+    case "deleteLoginBankEntry":{await ldDelete(e,"loginBank",a.id);return{data:{ok:true}}}
+    case "importKnownLogins":{
+      const list=a.entries||a.logins||[];let added=0;
+      const existing=await ldAll(e,"loginBank");
+      for(const en of list){
+        if(existing.some(x=>x.service===en.service&&x.account===en.account))continue;
+        await ldInsert(e,"loginBank",{...en,useCount:0,updatedAt:ldNow()});added++;
+      }
+      const total=(await ldAll(e,"loginBank")).length;
+      return{data:{added,skipped:list.length-added,total}};
+    }
+    case "requestLoginUse":{
+      const entries=await ldAll(e,"loginBank");const en=entries.find(x=>x.id===a.id||x.id===a.entryId);
+      if(!en)throw new Error("Login bank entry not found");
+      const useCount=(en.useCount||0)+1;
+      await ldUpdate(e,"loginBank",en.id,{useCount,lastUsedBy:a.requestedBy||a.by||"নীল",lastUsedAt:ldNow()});
+      const pendingItemId=await ldInsert(e,"pending",{who:a.requestedBy||"নীল",toWhom:"Md.",dateText:"",timeText:"",project:"Login Card",purpose:(en.service||"")+" — "+(en.account||"")+" login card চাই",softUrl:"—",pageName:"—",sortOrder:999,round:1,holder:"Md.",createdAt:ldNow()});
+      return{data:{ok:true,pendingItemId,useCount}};
+    }
+    case "addSubmissionAttachment":{
+      // Bytes cannot live in D1 safely at 7MB; store metadata only, url empty.
+      const size=Math.floor(String(a.dataBase64||"").length*3/4);
+      const id=await ldInsert(e,"attachments",{pendingItemId:a.pendingItemId||null,ticketId:a.ticketId||null,teamMessageId:a.teamMessageId||null,fileName:a.fileName||"file",mimeType:a.mimeType||"",sizeBytes:size,uploadedBy:a.uploadedBy||"",note:a.note||"",createdAt:ldNow()});
+      return{data:{id,fileName:a.fileName||"file",mimeType:a.mimeType||"",sizeBytes:size,uploadedBy:a.uploadedBy||"",note:a.note||"",createdAt:ldNow(),url:"",isImage:String(a.mimeType||"").startsWith("image/"),isPdf:a.mimeType==="application/pdf"}};
+    }
+    case "deleteSubmissionAttachment":{await ldDelete(e,"attachments",a.id);return{data:{ok:true}}}
+    case "shareChannelMap":{
+      const tickets=await ldAll(e,"tickets");const code="T-"+(tickets.length+1);
+      await ldInsert(e,"tickets",{ticketCode:code,title:a.title||"Channel Map",project:"Channel Map",assignee:a.assignee||"nil",status:"open",report:a.note||"",createdAt:ldNow(),updatedAt:ldNow()});
+      const messageId=await ldInsert(e,"teamMessages",{authorKey:"nil",kind:"shared_task",audience:a.assignee||"all",body:"Channel Map — "+code,mentions:[],pinned:false,status:"open",ticketCode:code,createdAt:ldNow(),updatedAt:ldNow()});
+      return{data:{ticketCode:code,messageId}};
+    }
+    default:throw new Error("Unknown LifeDesk action: "+action);
+  }
+}
+
 export default{async fetch(r,e){
   if(r.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});
   const url=new URL(r.url);
@@ -338,6 +639,14 @@ export default{async fetch(r,e){
         }
       }
       return J({error:"Not found"},404);
+    }
+    if(url.pathname==="/api/lifedesk/actions"&&r.method==="POST"){
+      const b=await r.json().catch(()=>({}));
+      try{
+        const out=await ldAction(e,r,String(b.action||""),b.args||{});
+        const headers={...CORS}; if(out.cookie)headers["Set-Cookie"]=out.cookie;
+        return Response.json({data:out.data},{headers});
+      }catch(err){return J({error:String(err&&err.message||err).slice(0,300)},400)}
     }
     const m=url.pathname.match(/^\/api\/chatter-relay\/([a-z0-9-]{20,80})$/);
     const pm=url.pathname.match(/^\/api\/chatter-presence\/([a-z0-9-]{20,80})$/);
