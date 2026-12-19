@@ -1,1 +1,10 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BizBondhu — Product of promosibd</title><style>body{font-family:system-ui;background:#7f1d1d;color:#fff;margin:0;padding:20px}.card{background:#991b1b;border-radius:16px;padding:18px;margin:12px 0}a{color:#fde68a}</style></head><body><h1>BizBondhu</h1><p>Product of promosibd · ৳0.20/reply</p><div class="card">ব্যবসার chatbot — প্রতিটা ব্যবসার আলাদা knowledge bank</div><div class="card"><a href="https://promosibd.netlify.app/">PROMOSIBD</a></div></body></html>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BizBondhu — Product of promosibd</title>
+<style>body{font-family:system-ui;background:#450a0a;color:#fff;margin:0;padding:16px}.card{background:#7f1d1d;border-radius:16px;padding:16px;margin:12px 0}#chat{background:#fff;color:#111;border-radius:16px;padding:14px;min-height:220px}input{width:75%;padding:12px;border-radius:10px;border:1px solid #ddd}button{padding:12px 16px;border:0;border-radius:10px;background:#dc2626;color:#fff}</style></head>
+<body><h1>BizBondhu</h1><p>Product of promosibd · ৳0.20/reply · min top-up ৳1,000</p>
+<div class="card">প্রতিটা ব্যবসার আলাদা knowledge bank — variables কখনো cross হবে না।</div>
+<div id="chat"></div><br><input id="msg" placeholder="Message লিখুন"><button onclick="send()">পাঠান</button>
+<script>
+async function send(){const t=msg.value;if(!t)return;chat.innerHTML+='<p><b>আপনি:</b> '+t+'</p>';msg.value='';
+const r=await fetch('https://promosibd-api.promosibd.workers.dev/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:t}]})});
+const d=await r.json();chat.innerHTML+='<p><b>BizBondhu:</b> '+(d.reply||d.text||d.error||JSON.stringify(d))+'</p>';}
+</script></body></html>
