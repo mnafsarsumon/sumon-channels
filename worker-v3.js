@@ -1,6 +1,6 @@
 const CORS={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization"};
 const J=(o,s=200)=>Response.json(o,{status:s,headers:CORS});
-const ADMINS=["mnafsarsumon@gmail.com","promosibd@gmail.com"];
+const ADMINS=["mnafsarsumon@gmail.com","promosibd@gmail.com"];const EMPLOYEES=["grihosto@gmail.com","eshikash@gmail.com","bdbiyeshadi@gmail.com"];
 const PROVIDERS=["gemini","openai","groq","openrouter","claude","youtube_client"];
 function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function verifyUser(req){
@@ -636,7 +636,7 @@ export default{async fetch(r,e){
       }
       const email=await verifyUser(r);
       if(!email)return J({error:"Google login লাগবে।"},401);
-      const isAdmin=ADMINS.includes(email);
+      const role=ADMINS.includes(email)?"super_admin":EMPLOYEES.includes(email)?"admin":"client";const isAdmin=role!=="client";
       if(url.pathname==="/api/biz/signup"&&r.method==="POST"){
         const b=await r.json().catch(()=>({}));
         const name=String(b.business_name||"").trim().slice(0,120);
@@ -657,14 +657,14 @@ export default{async fetch(r,e){
           trialGranted=true;
           c=await e.DB.prepare("SELECT * FROM biz_clients WHERE email=?").bind(email).first();
         }
-        return J({ok:true,client:c,trial_granted:trialGranted,is_admin:isAdmin});
+        return J({ok:true,client:c,trial_granted:trialGranted,is_admin:isAdmin,role});
       }
       if(url.pathname==="/api/biz/me"&&r.method==="GET"){
         const c=await e.DB.prepare("SELECT * FROM biz_clients WHERE email=?").bind(email).first();
-        if(!c)return J({ok:true,client:null,is_admin:isAdmin});
+        if(!c)return J({ok:true,client:null,is_admin:isAdmin,role});
         const ledger=(await e.DB.prepare("SELECT id,type,amount_paisa,balance_after_paisa,note,created_at FROM biz_ledger WHERE email=? ORDER BY id DESC LIMIT 30").bind(email).all()).results||[];
         const topups=(await e.DB.prepare("SELECT id,amount_paisa,method,trxid,status,created_at FROM biz_topups WHERE email=? ORDER BY id DESC LIMIT 10").bind(email).all()).results||[];
-        return J({ok:true,client:c,ledger,topups,is_admin:isAdmin});
+        return J({ok:true,client:c,ledger,topups,is_admin:isAdmin,role});
       }
       if(url.pathname==="/api/biz/topup"&&r.method==="POST"){
         const b=await r.json().catch(()=>({}));
