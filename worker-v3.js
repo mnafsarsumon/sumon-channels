@@ -130,6 +130,22 @@ export default{async fetch(r,e){
         if(!up.ok)return J({error:"upload fail",detail:ud},502);
         return J({ok:true,video_id:ud.id,url:"https://youtu.be/"+ud.id,channel});
       }
+      if(url.pathname==="/api/youtube/upload-file"&&r.method==="POST"){
+        const fd=await r.formData();const file=fd.get("file"),channel=String(fd.get("channel")||"");
+        if(!file||!channel)return J({error:"file/channel lagbe"},400);
+        const tok=await e.DB.prepare("SELECT refresh_token FROM youtube_tokens WHERE channel=?").bind(channel).first();
+        if(!tok)return J({error:"channel connect nei"},400);
+        const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider='youtube_client'").first();
+        const tr=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:row.model,client_secret:row.api_key,refresh_token:tok.refresh_token,grant_type:"refresh_token"})});
+        const td=await tr.json();if(!tr.ok)return J({error:"token fail"},502);
+        const buf=await file.arrayBuffer();
+        const meta={snippet:{title:String(fd.get("title")||"Untitled").slice(0,100),description:String(fd.get("description")||"")},status:{privacyStatus:String(fd.get("privacy")||"private"),selfDeclaredMadeForKids:fd.get("made_for_kids")==="true"}};
+        const init=await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",{method:"POST",headers:{Authorization:"Bearer "+td.access_token,"Content-Type":"application/json","X-Upload-Content-Length":String(buf.byteLength),"X-Upload-Content-Type":file.type||"video/mp4"},body:JSON.stringify(meta)});
+        const loc=init.headers.get("location");if(!loc)return J({error:"init fail",status:init.status},502);
+        const up=await fetch(loc,{method:"PUT",headers:{"Content-Type":file.type||"video/mp4"},body:buf});
+        const ud=await up.json().catch(()=>({}));if(!up.ok)return J({error:"upload fail",detail:ud},502);
+        return J({ok:true,video_id:ud.id,url:"https://youtu.be/"+ud.id,channel});
+      }
       if(url.pathname==="/api/youtube/connect"&&r.method==="GET"){
         const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider='youtube_client'").first().catch(()=>null);
         if(!row||!row.model)return J({error:"YouTube Client ID admin page-এ save করুন আগে"},400);
