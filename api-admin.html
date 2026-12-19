@@ -191,7 +191,7 @@ document.getElementById("loginBtn").addEventListener("click",async function(){
   }catch(e){setStatus("🔴 Login হয়নি: "+e.message,"err");}
 });
 firebase.auth().onAuthStateChanged(async function(u){ if(u){ idToken=await u.getIdToken(); document.getElementById("who").textContent="Login: "+u.email; } });
-$("testBtn").addEventListener("click",async function(){
+$("fbPagesBtn").addEventListener("click",async function(){try{var d=await adminFetch("/api/facebook/pages");var p=d.pages||[];setStatus("📘 Facebook Pages ("+p.length+"): "+(p.map(function(x){return x.name+" ("+x.page_id+")"}).join(", ")||"কোনো Page নেই"),"ok")}catch(e){setStatus("❌ Facebook Pages: "+e.message,"err")}});$("testBtn").addEventListener("click",async function(){
  this.disabled=true;setStatus("⏳ Test run চলছে…","working");
  try{
   var data=await adminFetch("/api/admin/test",{method:"POST",body:"{}"});
