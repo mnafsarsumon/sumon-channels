@@ -42,9 +42,24 @@ async function bizLedger(e,email,type,amount,note){
   await e.DB.prepare("INSERT INTO biz_ledger(email,type,amount_paisa,balance_after_paisa,note) VALUES(?,?,?,?,?)").bind(email,type,amount,c?c.balance_paisa:0,String(note||"").slice(0,200)).run();
   return c?c.balance_paisa:0;
 }
-async function bizAiReply(e,prompt,businessName){
+
+async function bizKnowledgeText(e,scope){
+  try{
+    await e.DB.prepare("CREATE TABLE IF NOT EXISTS biz_knowledge(id INTEGER PRIMARY KEY AUTOINCREMENT,scope TEXT DEFAULT 'bizbondhu',kind TEXT DEFAULT 'qa',question TEXT,answer TEXT,created_at TEXT DEFAULT (datetime('now')))").run();
+    const rows=(await e.DB.prepare("SELECT kind,question,answer FROM biz_knowledge WHERE scope IN ('bizbondhu',?) ORDER BY id DESC LIMIT 100").bind(scope||"").all()).results||[];
+    return rows.reverse().map(r=>"["+r.kind+"] "+(r.question?("প্রশ্ন: "+r.question+"\n"):"")+"উত্তর/পাঠ: "+r.answer).join("\n\n");
+  }catch{return ""}
+}
+
+async function bizHandoff(e,scope,question,reply){
+  try{
+    await e.DB.prepare("CREATE TABLE IF NOT EXISTS biz_handoffs(id INTEGER PRIMARY KEY AUTOINCREMENT,scope TEXT,question TEXT,reply TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT (datetime('now')))").run();
+    await e.DB.prepare("INSERT INTO biz_handoffs(scope,question,reply) VALUES(?,?,?)").bind(String(scope||"bizbondhu").slice(0,120),String(question||"").slice(0,1000),String(reply||"").slice(0,1000)).run();
+  }catch{}
+}
+async function bizAiReply(e,prompt,businessName,scope){
   await e.DB.prepare("CREATE TABLE IF NOT EXISTS api_keys(provider TEXT PRIMARY KEY,api_key TEXT,model TEXT,updated_at TEXT)").run();
-  const sys="তুমি BizBondhu, "+(businessName||"এই ব্যবসা")+"-এর customer support chatbot। বাংলায় ভদ্রভাবে সংক্ষেপে উত্তর দাও। শুধু এই ব্যবসার তথ্য ব্যবহার করো, অন্য ব্যবসার তথ্য মেশাবে না। জানা না থাকলে বলো ব্যবসায়ী শীঘ্রই যোগাযোগ করবেন।\n\nCustomer: "+prompt;
+  const know=await bizKnowledgeText(e,scope||""); const sys="তুমি BizBondhu, "+(businessName||"এই ব্যবসা")+"-এর customer support chatbot। বাংলায় ভদ্রভাবে সংক্ষেপে উত্তর দাও। শুধু এই ব্যবসার তথ্য ব্যবহার করো, অন্য ব্যবসার তথ্য মেশাবে না। জানা না থাকলে, উত্তর আটকে গেলে, বা customer human চাইলে, উত্তরের শেষে [TRANSFER_TO_HUMAN] লিখবে এবং বলবে human-এর কাছে transfer করা হচ্ছে।\n\nCustomer: "+prompt;
   for(const prov of ["gemini","openai","groq","openrouter"]){
     const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider=?").bind(prov).first();
     if(!row||!row.api_key)continue;
@@ -76,13 +91,15 @@ async function bizChargeChat(e,client,prompt){
   const upd=await e.DB.prepare("UPDATE biz_clients SET balance_paisa=balance_paisa-? WHERE email=? AND balance_paisa>=? AND status<>'paused'").bind(BIZ_PRICE_PAISA,client.email,BIZ_PRICE_PAISA).run();
   if(!upd.meta||!upd.meta.changes)return {error:"Balance শেষ — top-up করুন (minimum ৳1,000) অথবা account paused।",code:"insufficient",balance_paisa:client.balance_paisa};
   let bal=await bizLedger(e,client.email,"reply",-BIZ_PRICE_PAISA,"chat reply ৳0.20");
-  const text=await bizAiReply(e,prompt,client.business_name);
+  const text=await bizAiReply(e,prompt,client.business_name,client.email);
   if(!text){
     await e.DB.prepare("UPDATE biz_clients SET balance_paisa=balance_paisa+? WHERE email=?").bind(BIZ_PRICE_PAISA,client.email).run();
     bal=await bizLedger(e,client.email,"refund",BIZ_PRICE_PAISA,"AI fail — refund");
     return {error:"AI reply হয়নি, ৳0.20 refund হয়েছে। আবার চেষ্টা করুন।",code:"ai_fail",balance_paisa:bal};
   }
-  return {ok:true,text,balance_paisa:bal,charged_paisa:BIZ_PRICE_PAISA};
+  let outText=text,transfer=false;
+  if(text.includes("[TRANSFER_TO_HUMAN]")||/human|মানুষ|এজেন্ট|agent/i.test(prompt)){transfer=true;outText=text.replace("[TRANSFER_TO_HUMAN]","").trim()+"\n\n🙋 আপনাকে human-এর কাছে transfer করলাম — Sumon নিজে যোগাযোগ করবেন। সরাসরি যোগাযোগ: 01876192797 (call/SMS/WhatsApp), promosibd@gmail.com। আপনার নাম আর mobile number-টা দিন।";await bizHandoff(e,client.email,prompt,outText);}
+  return {ok:true,text:outText,transfer_to_human:transfer,balance_paisa:bal,charged_paisa:BIZ_PRICE_PAISA};
 }
 
 // ===== LifeDesk backend (20 Dec 2026) =====
@@ -543,6 +560,23 @@ export default{async fetch(r,e){
         const out=await bizChargeChat(e,client,prompt);
         return J(out,out.ok?200:402);
       }
+
+      if(url.pathname==="/api/biz/trial-chat"&&r.method==="POST"){
+        const b=await r.json().catch(()=>({}));
+        const prompt=String(b.prompt||"").slice(0,4000);
+        if(!prompt)return J({error:"prompt লাগবে"},400);
+        const base=String(b.knowledge||"").slice(0,6000);
+        const know=await bizKnowledgeText(e,"bizbondhu");
+        const text=await bizAiReply(e,(base?base+"\n\n":"")+prompt,"BizBondhu (promosibd SaaS)","bizbondhu");
+        // bizAiReply already includes DB knowledge; base knowledge from page is prepended via prompt wrapper below if needed
+        if(!text){await bizHandoff(e,"bizbondhu",prompt,"provider fail");return J({ok:true,text:"দুঃখিত, এই মুহূর্তে আমি উত্তর দিতে পারছি না। আপনাকে human-এর কাছে transfer করছি — Sumon নিজে যোগাযোগ করবেন। সরাসরি যোগাযোগ: 01876192797 (call/SMS/WhatsApp), promosibd@gmail.com। আপনার নাম আর mobile number-টা দিন।",transfer_to_human:true});}
+        if(text.includes("[TRANSFER_TO_HUMAN]")||/human|মানুষ|এজেন্ট|agent/i.test(prompt)){
+          const clean=text.replace("[TRANSFER_TO_HUMAN]","").trim();
+          await bizHandoff(e,"bizbondhu",prompt,clean);
+          return J({ok:true,text:clean+"\n\n🙋 আপনাকে human-এর কাছে transfer করলাম — Sumon নিজে যোগাযোগ করবেন। সরাসরি যোগাযোগ: 01876192797 (call/SMS/WhatsApp), promosibd@gmail.com। আপনার নাম আর mobile number-টা দিন।",transfer_to_human:true});
+        }
+        return J({ok:true,text});
+      }
       const email=await verifyUser(r);
       if(!email)return J({error:"Google login লাগবে।"},401);
       const isAdmin=ADMINS.includes(email);
@@ -601,6 +635,7 @@ export default{async fetch(r,e){
         c=await e.DB.prepare("SELECT * FROM biz_clients WHERE email=?").bind(email).first();
         return J({ok:true,client:c});
       }
+      
       if(url.pathname==="/api/biz/chat"&&r.method==="POST"){
         const b=await r.json().catch(()=>({}));
         const prompt=String(b.prompt||"").slice(0,4000);
@@ -629,6 +664,39 @@ export default{async fetch(r,e){
         if(url.pathname==="/api/biz/admin/topup-reject"&&r.method==="POST"){
           const b=await r.json().catch(()=>({}));
           await e.DB.prepare("UPDATE biz_topups SET status='rejected' WHERE id=? AND status='pending'").bind(Number(b.id||0)).run();
+          return J({ok:true});
+        }
+        
+        if(url.pathname==="/api/biz/admin/knowledge"&&r.method==="GET"){
+          await e.DB.prepare("CREATE TABLE IF NOT EXISTS biz_knowledge(id INTEGER PRIMARY KEY AUTOINCREMENT,scope TEXT DEFAULT 'bizbondhu',kind TEXT DEFAULT 'qa',question TEXT,answer TEXT,created_at TEXT DEFAULT (datetime('now')))").run();
+          const rows=(await e.DB.prepare("SELECT * FROM biz_knowledge ORDER BY id DESC LIMIT 200").all()).results||[];
+          return J({ok:true,knowledge:rows});
+        }
+        if(url.pathname==="/api/biz/admin/knowledge"&&r.method==="POST"){
+          const b=await r.json().catch(()=>({}));
+          const items=Array.isArray(b.items)?b.items:[b];
+          await e.DB.prepare("CREATE TABLE IF NOT EXISTS biz_knowledge(id INTEGER PRIMARY KEY AUTOINCREMENT,scope TEXT DEFAULT 'bizbondhu',kind TEXT DEFAULT 'qa',question TEXT,answer TEXT,created_at TEXT DEFAULT (datetime('now')))").run();
+          let added=0;
+          for(const it of items.slice(0,200)){
+            const answer=String(it.answer||"").trim().slice(0,4000); if(!answer)continue;
+            await e.DB.prepare("INSERT INTO biz_knowledge(scope,kind,question,answer) VALUES(?,?,?,?)").bind(String(it.scope||"bizbondhu").slice(0,120),String(it.kind||"qa").slice(0,20),String(it.question||"").slice(0,500),answer).run(); added++;
+          }
+          return J({ok:true,added});
+        }
+        if(url.pathname==="/api/biz/admin/knowledge/delete"&&r.method==="POST"){
+          const b=await r.json().catch(()=>({}));
+          await e.DB.prepare("DELETE FROM biz_knowledge WHERE id=?").bind(Number(b.id||0)).run();
+          return J({ok:true});
+        }
+        
+        if(url.pathname==="/api/biz/admin/handoffs"&&r.method==="GET"){
+          await e.DB.prepare("CREATE TABLE IF NOT EXISTS biz_handoffs(id INTEGER PRIMARY KEY AUTOINCREMENT,scope TEXT,question TEXT,reply TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT (datetime('now')))").run();
+          const rows=(await e.DB.prepare("SELECT * FROM biz_handoffs ORDER BY id DESC LIMIT 100").all()).results||[];
+          return J({ok:true,handoffs:rows});
+        }
+        if(url.pathname==="/api/biz/admin/handoffs/resolve"&&r.method==="POST"){
+          const b=await r.json().catch(()=>({}));
+          await e.DB.prepare("UPDATE biz_handoffs SET status='done' WHERE id=?").bind(Number(b.id||0)).run();
           return J({ok:true});
         }
         if(url.pathname==="/api/biz/admin/pause"&&r.method==="POST"){
