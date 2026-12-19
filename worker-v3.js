@@ -1,7 +1,7 @@
 const CORS={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization"};
 const J=(o,s=200)=>Response.json(o,{status:s,headers:CORS});
 const ADMINS=["mnafsarsumon@gmail.com","promosibd@gmail.com"];const EMPLOYEES=["grihosto@gmail.com","eshikash@gmail.com","bdbiyeshadi@gmail.com"];
-const PROVIDERS=["gemini","openai","groq","openrouter","claude","youtube_client"];
+const PROVIDERS=["gemini","openai","groq","openrouter","claude","youtube_client","facebook_app"];
 function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function verifyUser(req){
   const auth=req.headers.get("Authorization")||"";
