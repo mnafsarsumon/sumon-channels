@@ -171,6 +171,7 @@ async function ldAction(e,req,action,a){
       await ldSaveLock(e,{pinHash:await ldHashPin(pin),failedAttempts:0,lockedUntil:null});
       return{data:{ok:true},cookie:await ldSessionCookie(e)};
     }
+    case "lockBoard":{return{data:{ok:true,message:"Locked"},cookie:"ld_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"}};
     case "verifyBoardLock":{
       if(!isSet)return{data:{ok:false,lockedUntil:null,attemptsLeft:0,message:"এখনো কোনো PIN/password set করা হয়নি — আগে Master Owner-এর lock set করুন।"}};
       if(lock.lockedUntil&&lock.lockedUntil>Date.now())return{data:{ok:false,lockedUntil:new Date(lock.lockedUntil).toISOString(),attemptsLeft:0,message:"অনেকবার ভুল চেষ্টা হয়েছে — নিরাপত্তার জন্য gate কিছুক্ষণ বন্ধ আছে। একটু পরে আবার চেষ্টা করুন।"}};
