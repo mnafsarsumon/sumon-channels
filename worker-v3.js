@@ -51,7 +51,7 @@ async function bizAiReply(e,prompt,businessName){
     try{
       let text="";
       if(prov==="gemini"){
-        for(const model of [row.model,"gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"].filter(Boolean)){
+        for(const model of [row.model,"gemini-2.5-flash-lite","gemini-flash-latest","gemini-2.0-flash-lite","gemini-2.5-flash"].filter(Boolean)){
           const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(row.api_key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:sys}]}]})});
           const d=await res.json().catch(()=>({})); if(!res.ok)continue;
           text=(((d.candidates||[])[0]||{}).content||{}).parts?d.candidates[0].content.parts.map(x=>x.text||"").join(""):"";
@@ -59,7 +59,7 @@ async function bizAiReply(e,prompt,businessName){
         }
       }else{
         const base=prov==="openai"?"https://api.openai.com/v1":prov==="groq"?"https://api.groq.com/openai/v1":"https://openrouter.ai/api/v1";
-        const models=[row.model,...(prov==="openai"?["gpt-4o-mini"]:prov==="groq"?["llama-3.3-70b-versatile","llama-3.1-8b-instant"]:["google/gemini-2.5-flash:free","meta-llama/llama-3.3-70b-instruct:free","deepseek/deepseek-chat-v3-0324:free"])].filter(Boolean);
+        oerr=undefined; const models=[row.model,...(prov==="openai"?["gpt-4o-mini"]:prov==="groq"?["llama-3.3-70b-versatile","llama-3.1-8b-instant"]:["google/gemini-2.5-flash:free","meta-llama/llama-3.3-70b-instruct:free","deepseek/deepseek-chat-v3-0324:free"])].filter(Boolean);
         for(const model of models){
           const res=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+row.api_key},body:JSON.stringify({model,messages:[{role:"user",content:sys}]})});
           const d=await res.json().catch(()=>({})); if(!res.ok)continue;
@@ -141,7 +141,7 @@ export default{async fetch(r,e){
           try{
             let text="";
             if(prov==="gemini"){
-              for(const model of [row.model,"gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"].filter(Boolean)){
+              for(const model of [row.model,"gemini-2.5-flash-lite","gemini-flash-latest","gemini-2.0-flash-lite","gemini-2.5-flash"].filter(Boolean)){
                 const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(row.api_key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
                 const d=await res.json().catch(()=>({}));
                 if(res.ok){text=(((d.candidates||[])[0]||{}).content||{}).parts?d.candidates[0].content.parts.map(x=>x.text||"").join(""):""; if(text)break;}
@@ -150,7 +150,7 @@ export default{async fetch(r,e){
               if(!text)throw new Error("gemini "+(typeof gerr!=="undefined"?gerr:"fail"));
             }else{
               const base=prov==="openai"?"https://api.openai.com/v1":prov==="groq"?"https://api.groq.com/openai/v1":"https://openrouter.ai/api/v1";
-              const models=[row.model,...(prov==="openai"?["gpt-4o-mini"]:prov==="groq"?["llama-3.3-70b-versatile","llama-3.1-8b-instant"]:["google/gemini-2.5-flash:free","meta-llama/llama-3.3-70b-instruct:free","deepseek/deepseek-chat-v3-0324:free"])].filter(Boolean);
+              oerr=undefined; const models=[row.model,...(prov==="openai"?["gpt-4o-mini"]:prov==="groq"?["llama-3.3-70b-versatile","llama-3.1-8b-instant"]:["google/gemini-2.5-flash:free","meta-llama/llama-3.3-70b-instruct:free","deepseek/deepseek-chat-v3-0324:free"])].filter(Boolean);
               for(const model of models){
                 const res=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+row.api_key},body:JSON.stringify({model,messages:[{role:"user",content:prompt}]})});
                 const d=await res.json().catch(()=>({}));
@@ -161,7 +161,7 @@ export default{async fetch(r,e){
             }
             if(text)return J({ok:true,provider:prov,text});
             tried.push(prov+":empty");
-          }catch(err){tried.push(prov+":"+String(err.message||err).slice(0,60))}
+          }catch(err){tried.push(prov+":"+String(err.message||err).slice(0,400))}
         }
         return J({ok:false,error:"সব provider fail",tried},502);
       }
