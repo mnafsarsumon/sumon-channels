@@ -232,14 +232,16 @@ footer{text-align:center;color:#6b5b8f;padding:18px 0 6px;font-size:13px}
 <h2>🚀 Live Upload (YouTube)</h2>
 <label>Channel <select id="upCh"><option>babutv</option><option>muslima</option><option>khamare</option><option>kintu</option></select></label>
 <label>Title <input id="upTitle" style="width:100%" value="Amra Shobai Raja | Babu TV"></label>
-<label>Video URL <input id="upUrl" style="width:100%"></label>
+<label>Video File <input type="file" id="upFile" accept="video/*" style="width:100%"></label><label>অথবা Video URL <input id="upUrl" style="width:100%"></label>
 <label>Privacy <select id="upPriv"><option>private</option><option>unlisted</option><option>public</option></select></label>
 <button id="upBtn" style="background:#22c55e;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-size:16px">Upload করুন</button>
 <p id="upMsg"></p></section>
 <script>
 document.getElementById('upBtn').onclick=async()=>{
  const m=document.getElementById('upMsg');m.textContent='Upload হচ্ছে...';
- const r=await fetch('https://promosibd-api.promosibd.workers.dev/api/youtube/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:upCh.value,title:upTitle.value,file_url:upUrl.value,privacy:upPriv.value,made_for_kids:upCh.value=='babutv'})});
+ let r;
+ if(upFile.files[0]){const fd=new FormData();fd.append('file',upFile.files[0]);fd.append('channel',upCh.value);fd.append('title',upTitle.value);fd.append('privacy',upPriv.value);fd.append('made_for_kids',upCh.value=='babutv');r=await fetch('https://promosibd-api.promosibd.workers.dev/api/youtube/upload-file',{method:'POST',body:fd});}
+ else r=await fetch('https://promosibd-api.promosibd.workers.dev/api/youtube/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:upCh.value,title:upTitle.value,file_url:upUrl.value,privacy:upPriv.value,made_for_kids:upCh.value=='babutv'})});
  const d=await r.json();m.innerHTML=d.ok?('✅ Upload হয়েছে: <a style="color:#fff" href="'+d.url+'">'+d.url+'</a>'):('❌ '+(d.error||'fail'));
 };
 </script>
