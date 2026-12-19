@@ -549,6 +549,60 @@ export default{async fetch(r,e){
         return new Response("<h2>✅ YouTube connect হয়ে গেছে: "+channel+"</h2><p>এই tab বন্ধ করুন।</p>",{headers:{"Content-Type":"text/html; charset=utf-8"}});
       }
 
+
+      // Facebook OAuth (Meta app: api_keys provider facebook_app, model=App ID, api_key=App Secret)
+      const FB_REDIRECT="https://promosibd-api.promosibd.workers.dev/api/facebook/callback";
+      if(url.pathname==="/api/facebook/connect"&&r.method==="GET"){
+        const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider='facebook_app'").first().catch(()=>null);
+        if(!row||!row.model)return J({error:"Facebook App ID admin page-এ save করুন আগে (provider: facebook_app, Model=App ID, Key=App Secret)"},400);
+        const auth="https://www.facebook.com/v21.0/dialog/oauth?client_id="+encodeURIComponent(row.model)+"&redirect_uri="+encodeURIComponent(FB_REDIRECT)+"&response_type=code&scope="+encodeURIComponent("pages_show_list,pages_manage_posts,pages_read_engagement");
+        return Response.redirect(auth,302);
+      }
+      if(url.pathname==="/api/facebook/callback"&&r.method==="GET"){
+        const code=url.searchParams.get("code");
+        if(!code)return J({error:"code নেই",detail:url.searchParams.get("error_description")||""},400);
+        const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider='facebook_app'").first();
+        if(!row||!row.model||!row.api_key)return J({error:"Facebook App ID/Secret save নেই"},400);
+        const tokUrl="https://graph.facebook.com/v21.0/oauth/access_token?client_id="+encodeURIComponent(row.model)+"&redirect_uri="+encodeURIComponent(FB_REDIRECT)+"&client_secret="+encodeURIComponent(row.api_key)+"&code="+encodeURIComponent(code);
+        const tr=await fetch(tokUrl);const td=await tr.json().catch(()=>({}));
+        if(!tr.ok||!td.access_token)return J({error:"token exchange fail",detail:td.error?.message||tr.status},502);
+        // long-lived user token
+        const llUrl="https://graph.facebook.com/v21.0/oauth/access_token?grant_type=fb_exchange_token&client_id="+encodeURIComponent(row.model)+"&client_secret="+encodeURIComponent(row.api_key)+"&fb_exchange_token="+encodeURIComponent(td.access_token);
+        const lr=await fetch(llUrl);const ld=await lr.json().catch(()=>({}));
+        const userToken=ld.access_token||td.access_token;
+        const pr=await fetch("https://graph.facebook.com/v21.0/me/accounts?fields=id,name,access_token,category&limit=100&access_token="+encodeURIComponent(userToken));
+        const pd=await pr.json().catch(()=>({}));
+        if(!pr.ok)return J({error:"Page list fail",detail:pd.error?.message||pr.status},502);
+        await e.DB.prepare("CREATE TABLE IF NOT EXISTS facebook_pages(page_id TEXT PRIMARY KEY,name TEXT,category TEXT,access_token TEXT,updated_at TEXT)").run();
+        const pages=pd.data||[];
+        for(const pg of pages){
+          await e.DB.prepare("INSERT INTO facebook_pages(page_id,name,category,access_token,updated_at) VALUES(?,?,?,?,datetime('now')) ON CONFLICT(page_id) DO UPDATE SET name=excluded.name,category=excluded.category,access_token=excluded.access_token,updated_at=datetime('now')").bind(String(pg.id),String(pg.name||""),String(pg.category||""),String(pg.access_token||"")).run();
+        }
+        const list=pages.map(pg=>"<li>"+String(pg.name||pg.id).replace(/</g,"")+" ("+pg.id+")</li>").join("");
+        return new Response("<h2>✅ Facebook connect হয়ে গেছে — "+pages.length+"টি Page save হলো</h2><ul>"+list+"</ul><p>এই tab বন্ধ করুন।</p>",{headers:{"Content-Type":"text/html; charset=utf-8"}});
+      }
+      if(url.pathname==="/api/facebook/pages"&&r.method==="GET"){
+        const admin=await verifyAdmin(r);if(!admin)return J({error:"Admin login লাগবে"},401);
+        await e.DB.prepare("CREATE TABLE IF NOT EXISTS facebook_pages(page_id TEXT PRIMARY KEY,name TEXT,category TEXT,access_token TEXT,updated_at TEXT)").run();
+        const rows=(await e.DB.prepare("SELECT page_id,name,category,updated_at,(access_token IS NOT NULL AND access_token<>'') AS connected FROM facebook_pages ORDER BY name").all()).results||[];
+        return J({ok:true,pages:rows});
+      }
+      if(url.pathname==="/api/facebook/publish"&&r.method==="POST"){
+        const admin=await verifyAdmin(r);if(!admin)return J({error:"Admin login লাগবে"},401);
+        const b=await r.json().catch(()=>({}));
+        const pageId=String(b.page_id||"").trim(),message=String(b.message||"").trim(),link=String(b.link||"").trim();
+        if(!pageId||(!message&&!link))return J({error:"page_id আর message/link লাগবে"},400);
+        const pg=await e.DB.prepare("SELECT access_token FROM facebook_pages WHERE page_id=?").bind(pageId).first().catch(()=>null);
+        if(!pg||!pg.access_token)return J({error:"Page connect নেই — আগে /api/facebook/connect করুন"},400);
+        const body=new URLSearchParams({access_token:pg.access_token});
+        if(message)body.set("message",message);
+        if(link)body.set("link",link);
+        const pr=await fetch("https://graph.facebook.com/v21.0/"+encodeURIComponent(pageId)+"/feed",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
+        const pd=await pr.json().catch(()=>({}));
+        if(!pr.ok||!pd.id)return J({error:"publish fail",detail:pd.error?.message||pr.status},502);
+        return J({ok:true,post_id:pd.id,url:"https://www.facebook.com/"+pd.id,page_id:pageId});
+      }
+
     if(url.pathname.startsWith("/api/biz/")){
       await bizTables(e);
       // Public embed chat (site widget, embed_key auth)
