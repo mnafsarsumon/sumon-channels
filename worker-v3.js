@@ -131,7 +131,7 @@ export default{async fetch(r,e){
       if(url.pathname==="/api/ai/chat"&&r.method==="POST"){
         const b=await r.json().catch(()=>({}));
         const prompt=String(b.prompt||"").slice(0,8000);
-        if(!prompt)return J({error:"prompt লাগবে"},400);
+        if(!prompt)return J({error:"prompt লাগবে"},400); var gerr,oerr;
         await e.DB.prepare("CREATE TABLE IF NOT EXISTS api_keys(provider TEXT PRIMARY KEY,api_key TEXT,model TEXT,updated_at TEXT)").run();
         const order=["gemini","openai","groq","openrouter"];
         const tried=[];
@@ -145,7 +145,7 @@ export default{async fetch(r,e){
                 const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(row.api_key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
                 const d=await res.json().catch(()=>({}));
                 if(res.ok){text=(((d.candidates||[])[0]||{}).content||{}).parts?d.candidates[0].content.parts.map(x=>x.text||"").join(""):""; if(text)break;}
-                else var gerr=model+" http "+res.status+" "+String((d.error&&d.error.message)||"").slice(0,120);
+                else gerr=(typeof gerr!=="undefined"?gerr+" | ":"")+model+" http "+res.status+" "+String((d.error&&d.error.message)||"").slice(0,90);
               }
               if(!text)throw new Error("gemini "+(typeof gerr!=="undefined"?gerr:"fail"));
             }else{
@@ -155,7 +155,7 @@ export default{async fetch(r,e){
                 const res=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+row.api_key},body:JSON.stringify({model,messages:[{role:"user",content:prompt}]})});
                 const d=await res.json().catch(()=>({}));
                 if(res.ok){text=((d.choices||[])[0]||{}).message&&d.choices[0].message.content||""; if(text)break;}
-                else var oerr=model+" http "+res.status+" "+String((d.error&&d.error.message)||"").slice(0,120);
+                else oerr=(typeof oerr!=="undefined"?oerr+" | ":"")+model+" http "+res.status+" "+String((d.error&&d.error.message)||"").slice(0,90);
               }
               if(!text)throw new Error(prov+" "+(typeof oerr!=="undefined"?oerr:"fail"));
             }
@@ -303,7 +303,7 @@ export default{async fetch(r,e){
       if(url.pathname==="/api/biz/chat"&&r.method==="POST"){
         const b=await r.json().catch(()=>({}));
         const prompt=String(b.prompt||"").slice(0,4000);
-        if(!prompt)return J({error:"prompt লাগবে"},400);
+        if(!prompt)return J({error:"prompt লাগবে"},400); var gerr,oerr;
         const c=await e.DB.prepare("SELECT * FROM biz_clients WHERE email=?").bind(email).first();
         if(!c)return J({error:"আগে signup করে free trial নিন"},400);
         const out=await bizChargeChat(e,c,prompt);
