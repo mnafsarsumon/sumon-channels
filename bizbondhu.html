@@ -1,23 +1,15 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BizBondhu Master Control — Product of promosibd</title>
-<style>body{font-family:system-ui;background:#450a0a;color:#fff;margin:0;padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.card{border-radius:16px;padding:16px}.c1{background:#dc2626}.c2{background:#db2777}.c3{background:#d97706}.c4{background:#059669}.c5{background:#0284c7}.c6{background:#7c3aed}button{padding:12px 16px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700}input,select{padding:10px;border-radius:8px;border:0;width:100%;margin:6px 0}#chat{background:#fff;color:#111;border-radius:16px;padding:14px;min-height:160px}</style></head>
-<body><h1>BizBondhu Master Control Room</h1><p>Product of promosibd · SaaS · ৳0.20/reply · min ৳1,000</p>
-<div class="grid">
-<div class="card c1"><h3>Asteen</h3><p>asteenlifestyle.com</p><button onclick="act('Asteen')">Activation</button></div>
-<div class="card c2"><h3>Biyeshadi</h3><p>biyeshadi.xyz</p><button onclick="act('Biyeshadi')">Activation</button></div>
-<div class="card c3"><h3>DropBazzar</h3><p>dropbazzar.com</p><button onclick="act('DropBazzar')">Activation</button></div>
-<div class="card c4"><h3>ComboBazar</h3><p>combobazar.shokolbazar.com</p><button onclick="act('ComboBazar')">Activation</button></div>
-<div class="card c5"><h3>ShokolBazar</h3><p>shokolbazar.com</p><button onclick="act('ShokolBazar')">Activation</button></div>
-<div class="card c6"><h3>CactusBD</h3><p>cactusbd.store</p><button onclick="act('CactusBD')">Activation</button></div>
-</div>
-<section class="card" style="background:#7f1d1d;margin-top:14px"><h2>Client Signup</h2>
-<button onclick="alert('Google login setup pending - Firebase')">Google দিয়ে Signup</button>
-<button onclick="alert('Free trial activated (demo)')">Free Trial</button>
-<button onclick="alert('bKash/Nagad payment pending setup')">Pay করুন</button>
-<p>Signup → Pay/Trial → Site/Page Activation এখান থেকে</p></section>
-<section><h2>Chat Test</h2><div id="chat"></div><br><input id="msg" placeholder="Message"><button onclick="send()">পাঠান</button></section>
-<script>
-function act(n){alert(n+' activation: site/page connect pending backend')}
-async function send(){const t=msg.value;chat.innerHTML+='<p><b>আপনি:</b> '+t+'</p>';
-const r=await fetch('https://promosibd-api.promosibd.workers.dev/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:t}]})});
-const d=await r.json();chat.innerHTML+='<p><b>BizBondhu:</b> '+(d.reply||d.text||d.error||JSON.stringify(d))+'</p>';}
-</script></body></html>
+<style>body{font-family:system-ui;background:#111827;color:#fff;margin:0}header{background:linear-gradient(135deg,#dc2626,#7c3aed);padding:28px;text-align:center}.wrap{max-width:1100px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.card{border-radius:18px;padding:18px;color:#fff}.c1{background:linear-gradient(135deg,#db2777,#f472b6)}.c2{background:linear-gradient(135deg,#dc2626,#f87171)}.c3{background:linear-gradient(135deg,#d97706,#fbbf24)}.c4{background:linear-gradient(135deg,#059669,#34d399)}.c5{background:linear-gradient(135deg,#0284c7,#38bdf8)}.c6{background:linear-gradient(135deg,#16a34a,#86efac)}button{padding:11px 16px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer}section{background:#1f2937;border-radius:18px;padding:18px;margin-top:16px}input{padding:12px;border-radius:10px;border:0;width:75%}#chat{background:#fff;color:#111;border-radius:14px;padding:14px;min-height:140px}</style></head>
+<body><header><h1>BizBondhu Master Control Room</h1><p>Product of promosibd · SaaS Chatbot · ৳0.20/reply · Minimum top-up ৳1,000</p></header>
+<div class="wrap"><h2>আমার ব্যবসা</h2><div class="grid">
+<div class="card c1"><h3>Asteen Lifestyle</h3><p>asteenlifestyle.com</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
+<div class="card c2"><h3>Biyeshadi</h3><p>biyeshadi.xyz</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
+<div class="card c3"><h3>DropBazzar</h3><p>dropbazzar.com</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
+<div class="card c4"><h3>ComboBazar</h3><p>combobazar.shokolbazar.com</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
+<div class="card c5"><h3>ShokolBazar</h3><p>shokolbazar.com</p><button>Site Activation</button><br><br><button>Page Activation</button></div>
+<div class="card c6"><h3>CactusBD</h3><p>cactusbd.store</p><button>Site Activation</button><br><br><button>Page Activation</button></div></div>
+<section><h2>Client Signup — SaaS</h2><p>1) Google login signup → 2) Free trial / Pay → 3) Site + Page activation এখান থেকে</p>
+<button>Google দিয়ে Signup</button> <button>Free Trial নিন</button> <button>Pay / Top-up</button>
+<p><small>G-login, trial, payment backend এখনো বাকি — shell live, real কাজ পরের ধাপ।</small></p></section>
+<section><h2>Chat Test</h2><div id="chat"></div><br><input id="msg" placeholder="Message লিখুন"> <button onclick="send()">পাঠান</button></section></div>
+<script>async function send(){const t=msg.value;chat.innerHTML+='<p><b>আপনি:</b> '+t+'</p>';const r=await fetch('https://promosibd-api.promosibd.workers.dev/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:t}]})});const d=await r.json();chat.innerHTML+='<p><b>BizBondhu:</b> '+(d.reply||d.text||d.error||JSON.stringify(d))+'</p>';}</script></body></html>
