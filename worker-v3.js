@@ -765,6 +765,50 @@ export default{async fetch(r,e){
       }
       return J({error:"Not found"},404);
     }
+
+    if(url.pathname==="/api/lifedesk/import"&&r.method==="POST"){
+      // One-time migration import (20 Dec 2026, owner ordered). Token hash only.
+      const LD_IMPORT_HASH="22b86058ce66bb3d8e72eda619a39aae69abfe1a833d17532d25dfbc8536e447";
+      const b=await r.json().catch(()=>({}));
+      const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(b.token||"")));
+      const hex=Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("");
+      if(hex!==LD_IMPORT_HASH)return J({error:"bad token"},403);
+      await ldTables(e);
+      if(await ldKvGet(e,"import_done"))return J({error:"import already done"},409);
+      const x=b.data||{};const counts={};
+      const replace=async(coll,rows)=>{await e.DB.prepare("DELETE FROM ld_rows WHERE collection=?").bind(coll).run();const ids=[];for(const row of rows||[]){const{id,...rest}=row||{};ids.push(await ldInsert(e,coll,rest))}counts[coll]=ids.length;return ids};
+      // Board: sections then cards with remapped sectionId
+      await e.DB.prepare("DELETE FROM ld_rows WHERE collection IN ('boardSections','boardCards')").run();
+      let nCards=0;const secs=(x.board&&x.board.sections)||[];
+      for(const sec of secs){const sid=await ldInsert(e,"boardSections",{title:sec.title||"",sub:sec.sub||""});
+        for(const c of sec.cards||[]){const{id,...rest}=c;await ldInsert(e,"boardCards",{...rest,sectionId:sid});nCards++}}
+      counts.boardSections=secs.length;counts.boardCards=nCards;
+      // Pending with id map for decisions/comments
+      const pend=(x.pending&&x.pending.items)||[];
+      await e.DB.prepare("DELETE FROM ld_rows WHERE collection='pending'").run();
+      const pmap={};
+      for(const it of pend){const{id,...rest}=it;pmap[id]=await ldInsert(e,"pending",rest)}
+      counts.pending=pend.length;
+      await replace("decisions",(x.decisions||[]).map(d=>({decision:d.decision,decidedAt:d.decidedAt,pendingItemId:pmap[d.pendingItemId]??d.pendingItemId})));
+      await replace("comments",(x.comments||[]).map(c=>({comment:c.comment,createdAt:c.createdAt,pendingItemId:pmap[c.pendingItemId]??c.pendingItemId})));
+      await replace("tickets",((x.hub&&x.hub.tickets)||[]).map(t=>{const{attachments,...rest}=t;return rest}));
+      await replace("inbox",x.inbox);
+      await replace("hosting",x.hosting);
+      await replace("agentCredits",(x.agentCredits&&x.agentCredits.agents)||[]);
+      await replace("aiTools",(x.aiToolCredits&&x.aiToolCredits.tools)||[]);
+      await replace("productions",x.productionsOngoing);
+      await replace("channelStats",x.channelStats);
+      await replace("banks",(x.banks&&x.banks.banks)||[]);
+      await replace("siteMetrics",x.liveFeedSites);
+      await replace("teamMessages",x.teamMessages);
+      await replace("loginBank",x.loginBank);
+      if(x.hub&&x.hub.lastSync)await ldKvSet(e,"hub_last_sync",x.hub.lastSync);
+      if(x.agentCredits&&x.agentCredits.refreshedAtText)await ldKvSet(e,"agent_credits_refreshed",x.agentCredits.refreshedAtText);
+      if(x.aiToolCredits&&x.aiToolCredits.refreshedAtText)await ldKvSet(e,"ai_tools_refreshed",x.aiToolCredits.refreshedAtText);
+      if(x.banks&&x.banks.syncedAtText)await ldKvSet(e,"banks_synced_at",x.banks.syncedAtText);
+      await ldKvSet(e,"import_done",new Date().toISOString());
+      return J({ok:true,counts});
+    }
     if(url.pathname==="/api/lifedesk/actions"&&r.method==="POST"){
       const b=await r.json().catch(()=>({}));
       try{
