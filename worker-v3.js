@@ -593,6 +593,31 @@ export default{async fetch(r,e){
         }catch{}
         return J({ok:true});
       }
+      
+      if(url.pathname==="/api/biz/telegram"&&r.method==="POST"){
+        const client=await bizClientFromReq(e,r); if(!client)return J({ok:false,error:"আগে signin করুন"},401);
+        const b=await r.json().catch(()=>({})); const token=String(b.token||"").trim();
+        if(!token.includes(":"))return J({ok:false,error:"BotFather থেকে সঠিক bot token দিন"},400);
+        await e.DB.prepare("CREATE TABLE IF NOT EXISTS biz_channels(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT,channel TEXT,external_id TEXT,token TEXT,created_at TEXT DEFAULT (datetime('now')),UNIQUE(email,channel))").run();
+        await e.DB.prepare("INSERT INTO biz_channels(email,channel,external_id,token) VALUES(?,?,?,?) ON CONFLICT(email,channel) DO UPDATE SET external_id=excluded.external_id,token=excluded.token").bind(client.email,"telegram",token.split(":")[0],token).run();
+        const wh="https://promosibd-api.promosibd.workers.dev/api/biz/telegram-webhook/"+encodeURIComponent(client.email);
+        const res=await fetch("https://api.telegram.org/bot"+token+"/setWebhook?url="+encodeURIComponent(wh));
+        const d=await res.json().catch(()=>({}));
+        return J({ok:!!d.ok,error:d.ok?undefined:"Telegram token ঠিক নেই"});
+      }
+      if(url.pathname.startsWith("/api/biz/telegram-webhook/")&&r.method==="POST"){
+        const email=decodeURIComponent(url.pathname.split("/").pop());
+        const b=await r.json().catch(()=>({}));
+        const m=b.message||{}; const text=m.text; const chat=m.chat&&m.chat.id;
+        if(text&&chat){
+          const ch=await e.DB.prepare("SELECT * FROM biz_channels WHERE email=? AND channel='telegram'").bind(email).first();
+          if(ch){
+            const reply=(await bizAiReply(e,text,email,email)||"দুঃখিত, human-এর কাছে transfer করছি।").replace("[TRANSFER_TO_HUMAN]","");
+            await fetch("https://api.telegram.org/bot"+ch.token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:chat,text:reply})});
+          }
+        }
+        return J({ok:true});
+      }
       if(url.pathname==="/api/biz/trial-chat"&&r.method==="POST"){
         const b=await r.json().catch(()=>({}));
         const prompt=String(b.prompt||"").slice(0,4000);
