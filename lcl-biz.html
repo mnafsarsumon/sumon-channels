@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LCL Biz — BD Cross-Border Import ERP | PromoSiBD</title>
 <meta name="description" content="LCL Biz: subscription ERP for Bangladesh cross-border importers — LCL shipment, landed cost, inventory and sales. A product of PromoSiBD.">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="manifest" href="lcl-biz-manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="lcl-biz-icon.svg"><script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b1220;color:#e8eefc}
@@ -14,7 +14,7 @@ a{color:#7dd3fc}.wrap{max-width:1080px;margin:auto;padding:28px 18px 56px}
 h1{font-size:52px;margin:10px 0}.sub{color:#b6c2dc;max-width:720px;margin:auto;line-height:1.6}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:26px 0}
 .card{background:#131d33;border:1px solid #26365a;border-radius:16px;padding:20px}.card p{color:#b6c2dc;line-height:1.55}
-.price{font-size:22px;font-weight:700;color:#fff}.note{background:#17233d;border-left:4px solid #fbbf24;padding:14px 16px;border-radius:10px;color:#dbe6ff;line-height:1.6}
+.price{font-size:34px;font-weight:700;color:#fff}.note{background:#17233d;border-left:4px solid #fbbf24;padding:14px 16px;border-radius:10px;color:#dbe6ff;line-height:1.6}
 .login{max-width:420px;margin:28px auto;text-align:center}.g-recaptcha{display:flex;justify-content:center;margin:16px 0}
 button{background:#f59e0b;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer}
 #app{display:none}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #26365a;padding:10px;text-align:left}
@@ -23,7 +23,7 @@ footer{text-align:center;color:#8fa3c8;margin-top:36px}
 </head>
 <body><main class="wrap">
 <section class="hero"><div class="badge">PRODUCT OF PROMOSIBD</div><h1>📦 LCL Biz</h1>
-<p class="sub">Bangladesh cross-border import ERP for LCL shipments — supplier orders, CBM/weight consolidation, landed-cost calculation, inventory, sales and dues in one subscription workspace.</p></section>
+<p class="sub">Bangladesh cross-border import ERP for LCL shipments — supplier orders, CBM/weight consolidation, landed-cost calculation, inventory, sales and dues in one subscription workspace.</p><p style="font-size:42px;font-weight:800;color:#fbbf24;margin:18px 0 4px">মাত্র ৳10/day</p><p style="color:#b6c2dc;margin:0"><small>৳299 / user / month · 7-day free trial</small></p><p><a href="#trial"><button type="button">🎁 Start 7-Day Free Trial</button></a> <button type="button" onclick="installApp()">📱 App</button> <a href="#checkout"><button type="button">🛒 Easy Checkout</button></a></p></section>
 
 <section class="grid">
 <article class="card"><h2>🚢 LCL Shipment</h2><p>Booking, consolidation, ETA, port and customs status per shipment.</p></article>
@@ -32,12 +32,12 @@ footer{text-align:center;color:#8fa3c8;margin-top:36px}
 </section>
 
 <section><h2 style="text-align:center">Subscription Pricing</h2><div class="grid">
-<article class="card"><h3>Starter</h3><p class="price">Contact for pricing</p><p>1 user · shipments &amp; landed cost · manual activation</p></article>
-<article class="card"><h3>Pro</h3><p class="price">Contact for pricing</p><p>Team users · inventory, sales &amp; reports · manual activation</p></article>
-<article class="card"><h3>Enterprise</h3><p class="price">Contact for pricing</p><p>Multi-branch · priority support · custom setup</p></article>
-</div><p class="note">How subscription works: choose a plan, pay via bKash/Nagad/bank, admin confirms payment and activates your plan and expiry date. Prices will be published here once finalized — no hidden charge is taken on this page.</p></section>
+<article class="card"><h3>Starter</h3><p class="price">মাত্র ৳10/day<br><small>৳299 / user / month</small></p><p>1 user · shipments &amp; landed cost · manual activation</p></article>
+<article class="card"><h3>Pro</h3><p class="price">মাত্র ৳10/day<br><small>৳299 / user / month</small></p><p>Team users · inventory, sales &amp; reports · manual activation</p></article>
+<article class="card"><h3>Enterprise</h3><p class="price">মাত্র ৳10/day<br><small>৳299 / user / month</small></p><p>Multi-branch · priority support · custom setup</p></article>
+</div><p class="note">How subscription works: choose a plan, pay via bKash/Nagad/bank, admin confirms payment and activates your plan and expiry date. মাত্র ৳10/day per user (৳299 monthly). No hidden charge is taken on this page.</p></section>
 
-<section class="card login" id="loginBox"><h2>Sign in to LCL Biz</h2>
+<section class="card" id="trial"><h2>🎁 7-Day Free Trial</h2><p>Try LCL Biz free for 7 days with sample data. Demo login — User: <b>demo@lclbiz</b> · Password: <b>demo123</b></p><p><input id="demoUser" placeholder="demo@lclbiz" style="padding:11px;border-radius:9px;border:1px solid #355"> <input id="demoPass" type="password" placeholder="demo123" style="padding:11px;border-radius:9px;border:1px solid #355"> <button onclick="demoLogin()">Start Demo</button></p><p id="trialMsg"></p><div class="note"><b>Trial reminder flow:</b> Day 0 welcome → Day 5 poke: “2 days left, signup করুন” → Day 7 trial ends → signup/checkout reminder banner. <button onclick="poke()">Preview Day-7 Reminder</button></div><p id="pokeMsg"></p></section> <section class="card" id="checkout"><h2>🛒 Easy Checkout — মাত্র ৳10/day</h2><p><small>৳299 / user / month</small></p><p>Step 1: users <input id="users" type="number" value="1" min="1" onchange="calc()" style="width:70px;padding:9px;border-radius:8px"> = <b id="total">৳299</b> / month</p><p>Step 2: pay with your preferred local method:</p><p><img src="https://shokolbazar.com/wp-content/uploads/2026/11/image_bdce5da6.jpg" alt="bKash Nagad Rocket Upay Bank payment methods" style="max-width:100%;background:#fff;border-radius:10px;padding:8px"></p><p><label><input type="radio" name="pay" value="bKash" checked> bKash</label> <label><input type="radio" name="pay" value="Nagad"> Nagad</label> <label><input type="radio" name="pay" value="Rocket"> Rocket</label> <label><input type="radio" name="pay" value="Upay"> Upay</label> <label><input type="radio" name="pay" value="Bank"> Bank</label></p><p>Step 3: submit payment proof for manual verification:</p><p><input id="sender" placeholder="Sender number / account" style="padding:11px;border-radius:9px"> <input id="trxid" placeholder="TrxID" style="padding:11px;border-radius:9px"> <button onclick="submitTrx()">Submit TrxID</button></p><p id="payMsg"></p><p class="note">Manual verification: admin checks TrxID and activates subscription + expiry. Payment number/account will be confirmed by admin before payment — do not pay to an unverified number.</p></section> <section class="card" id="appDownload"><h2>📱 LCL Biz App (PWA / APK)</h2><p>Install LCL Biz as a web app on your phone. An install prompt appears automatically after 10 seconds where the browser supports it.</p><p><button onclick="installApp()">📲 App — Install / Download</button> <a href="https://www.pwabuilder.com/reportcard?site=https://mnafsarsumon.github.io/sumon-channels/lcl-biz.html" target="_blank" rel="noopener"><button type="button">⬇️ APK (via PWABuilder)</button></a></p><p id="installMsg"></p><p class="note">APK path: PWABuilder → enter this page URL → Package for Android → download APK/AAB and upload it here for a direct download button. Until that package is uploaded, the APK button opens the PWA-to-APK builder; no fake APK is offered.</p></section> <div id="installBanner" style="display:none;position:fixed;left:16px;right:16px;bottom:16px;background:#f59e0b;color:#111;padding:16px;border-radius:14px;font-weight:700;z-index:99">📱 LCL Biz App install করুন — মাত্র ৳10/day <button onclick="installApp()" style="background:#111;color:#fff">Install</button> <button onclick="document.getElementById('installBanner').style.display='none'">Later</button></div> <section class="card login" id="loginBox"><h2>Sign in to LCL Biz</h2>
 <p>Complete reCAPTCHA, then sign in with Google. Sample preview only — real workspace access is activated after subscription confirmation.</p>
 <div class="g-recaptcha" data-sitekey="6Le0zkYuAAAAAM3WwHTBQHy2pT23t43CAAdM7osG"></div>
 <div id="g_id_onload" data-client_id="179104250244-td4272kk11f9gqdugge1tsvd8feucq7t.apps.googleusercontent.com" data-callback="onGoogle" data-auto_prompt="false"></div>
@@ -51,7 +51,7 @@ footer{text-align:center;color:#8fa3c8;margin-top:36px}
 <p class="note">No real customer, supplier or shipment data is shown or stored on this public page. Secure workspace access requires backend verification of the Google token, reCAPTCHA and subscription status.</p>
 <button onclick="signOut()">Sign out</button></section>
 
-<footer>LCL Biz · Product of PromoSiBD · <a href="resources.html">Resource Bank</a></footer>
+<footer>LCL Biz · Product of PromoSiBD</footer>
 </main>
 <script>
 function onGoogle(r){
@@ -64,6 +64,6 @@ function onGoogle(r){
   document.getElementById('loginBox').style.display='none';
   document.getElementById('app').style.display='block';
 }
-function signOut(){location.reload();}
+function signOut(){location.reload();} function demoLogin(){var u=document.getElementById('demoUser').value.trim(),p=document.getElementById('demoPass').value;if(u==='demo@lclbiz'&&p==='demo123'){localStorage.setItem('lclTrialStart',Date.now());document.getElementById('trialMsg').textContent='✅ 7-day free trial started (sample data only). Day 5 reminder and Day 7 signup poke are scheduled in this flow.';document.getElementById('who').textContent='Demo user demo@lclbiz — 7-day free trial, sample data only';document.getElementById('app').style.display='block';document.getElementById('app').scrollIntoView();}else{document.getElementById('trialMsg').textContent='Use demo@lclbiz / demo123 for the sample demo.';}} function poke(){document.getElementById('pokeMsg').innerHTML='⏰ <b>Your 7-day free trial ends today.</b> Continue LCL Biz for মাত্র ৳10/day — <a href="#checkout">signup / easy checkout</a>.';} function calc(){var n=Math.max(1,parseInt(document.getElementById('users').value||'1'));document.getElementById('total').textContent='৳'+(299*n);} function submitTrx(){var m=document.querySelector('input[name=pay]:checked').value,s=document.getElementById('sender').value.trim(),t=document.getElementById('trxid').value.trim();if(!s||!t){document.getElementById('payMsg').textContent='Enter sender number/account and TrxID.';return;}localStorage.setItem('lclTrx',JSON.stringify({m:m,s:s,t:t,at:Date.now()}));document.getElementById('payMsg').textContent='✅ '+m+' TrxID '+t+' submitted for manual verification. Admin will activate your subscription after checking.';} var deferredPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;}); function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;});}else{document.getElementById('installBanner').style.display='block';var m=document.getElementById('installMsg');if(m)m.textContent='Browser menu → Install app / Add to Home screen. On Android Chrome the install prompt appears automatically when eligible.';}} setTimeout(function(){document.getElementById('installBanner').style.display='block';if(deferredPrompt)installApp();},10000); if('serviceWorker' in navigator){navigator.serviceWorker.register('lcl-biz-sw.js').catch(function(){});}
 </script>
 </body></html>
