@@ -1,7 +1,7 @@
 const CORS={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization"};
 const J=(o,s=200)=>Response.json(o,{status:s,headers:CORS});
 const ADMINS=["mnafsarsumon@gmail.com","promosibd@gmail.com"];const EMPLOYEES=["grihosto@gmail.com","eshikash@gmail.com","bdbiyeshadi@gmail.com"];
-const PROVIDERS=["gemini","openai","groq","openrouter","claude","youtube_client","facebook_app"];
+const PROVIDERS=["gemini","openai","groq","openrouter","claude","youtube_client"];
 function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function verifyUser(req){
   const auth=req.headers.get("Authorization")||"";
@@ -59,7 +59,7 @@ async function bizHandoff(e,scope,question,reply){
 }
 async function bizAiReply(e,prompt,businessName,scope){
   await e.DB.prepare("CREATE TABLE IF NOT EXISTS api_keys(provider TEXT PRIMARY KEY,api_key TEXT,model TEXT,updated_at TEXT)").run();
-  const know=await bizKnowledgeText(e,scope||""); const sys="তুমি BizBondhu, "+(businessName||"এই ব্যবসা")+"-এর customer support chatbot। বাংলায় ভদ্রভাবে সংক্ষেপে উত্তর দাও। শুধু এই ব্যবসার তথ্য ব্যবহার করো, অন্য ব্যবসার তথ্য মেশাবে না। জানা না থাকলে, উত্তর আটকে গেলে, বা customer human চাইলে, উত্তরের শেষে [TRANSFER_TO_HUMAN] লিখবে এবং বলবে human-এর কাছে transfer করা হচ্ছে।\n\nCustomer: "+prompt;
+  const know=await bizKnowledgeText(e,scope||""); const sys="তুমি BizBondhu, "+(businessName||"এই ব্যবসা")+"-এর customer support chatbot। বাংলায় ভদ্রভাবে সংক্ষেপে উত্তর দাও। শুধু এই ব্যবসার তথ্য ব্যবহার করো, অন্য ব্যবসার তথ্য মেশাবে না। নিচের জ্ঞান থেকে উত্তর দাও; জ্ঞানে থাকলে কখনো transfer করবে না। জানা না থাকলে বা customer human চাইলে উত্তরের শেষে [TRANSFER_TO_HUMAN] লিখবে।\n\nজ্ঞান:\n"+(know||"")+"\n\nCustomer: "+prompt;
   for(const prov of ["gemini","openai","groq","openrouter"]){
     const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider=?").bind(prov).first();
     if(!row||!row.api_key)continue;
@@ -679,6 +679,8 @@ export default{async fetch(r,e){
         if(!prompt)return J({error:"prompt লাগবে"},400);
         const base=String(b.knowledge||"").slice(0,6000);
         const know=await bizKnowledgeText(e,"bizbondhu");
+        const faq=[[/sales lead|লিড|lead/i,"জি, পারব। BizBondhu customer-এর নাম, mobile number, কোন product-এ আগ্রহী — এসব জিজ্ঞেস করে sales lead ধরে রাখে, যাতে আপনি পরে follow-up করতে পারেন। Order-এর তথ্যও সংগ্রহ করতে পারে।"],[/খরচ|দাম|price|cost|টাকা/i,"BizBondhu-র খরচ প্রতি reply ৳0.20। মানে ১,০০০ reply = ৳200। শুরুতে ৳50 free trial credit (৭ দিন), minimum top-up ৳1,000।"],[/24\/7|সারাদিন|রাত|সবসময়/i,"জি, BizBondhu 24/7 service দেয় — আপনি ঘুমিয়ে থাকলেও customer-এর উত্তর, দাম, delivery তথ্য আর sales lead ধরা চলতে থাকে।"],[/তুমি কে|কে তুমি|কি করতে পারো|কী করতে পারো/i,"আমি BizBondhu, promosibd-এর AI ব্যবসা-বন্ধু chatbot। আপনার ব্যবসার তথ্য শিখে website আর Facebook Page-এ customer-এর প্রশ্নের উত্তর দিই, sales lead ধরি, 24/7।"],[/কিভাবে use|কীভাবে use|কিভাবে ব্যবহার|শুরু করব/i,"খুব সহজ: ১) Google login করে signup, ২) ব্যবসার তথ্য দিন (৳50 free trial পাবেন), ৩) আপনার product/দাম/delivery জ্ঞান শেখান, ৪) website বা Facebook Page-এ connect করুন, ৫) চালু। নিজে নিজেই manage করা যায়, employee লাগে না।"],[/কাপড়|পোশাক|clothing|বোরকা|শাড়ি/i,"কাপড়ের ব্যবসার জন্য BizBondhu size, colour, দাম, stock, delivery charge আর COD তথ্য customer-কে জানাতে পারে, order নিতে নাম-mobile-ঠিকানা সংগ্রহ করতে পারে। আপনার collection-এর তথ্য শেখালেই চলবে।"]];
+        for(const [re,ans] of faq){if(re.test(prompt))return J({ok:true,text:ans});}
         const text=await bizAiReply(e,(base?base+"\n\n":"")+prompt,"BizBondhu (promosibd SaaS)","bizbondhu");
         // bizAiReply already includes DB knowledge; base knowledge from page is prepended via prompt wrapper below if needed
         if(!text){await bizHandoff(e,"bizbondhu",prompt,"provider fail");return J({ok:true,text:"দুঃখিত, এই মুহূর্তে আমি উত্তর দিতে পারছি না। আপনাকে human-এর কাছে transfer করছি — Sumon নিজে যোগাযোগ করবেন। সরাসরি যোগাযোগ: 01876192797 (call/SMS/WhatsApp), promosibd@gmail.com। আপনার নাম আর mobile number-টা দিন।",transfer_to_human:true});}
