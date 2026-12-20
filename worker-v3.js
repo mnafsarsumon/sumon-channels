@@ -555,7 +555,7 @@ export default{async fetch(r,e){
       if(url.pathname==="/api/facebook/connect"&&r.method==="GET"){
         const row=await e.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider='facebook_app'").first().catch(()=>null);
         if(!row||!row.model)return J({error:"Facebook App ID admin page-এ save করুন আগে (provider: facebook_app, Model=App ID, Key=App Secret)"},400);
-        const auth="https://www.facebook.com/v21.0/dialog/oauth?client_id="+encodeURIComponent(row.model)+"&redirect_uri="+encodeURIComponent(FB_REDIRECT)+"&response_type=code&scope="+encodeURIComponent("pages_show_list,pages_manage_posts,pages_read_engagement");
+        const auth="https://www.facebook.com/v21.0/dialog/oauth?client_id="+encodeURIComponent(row.model)+"&redirect_uri="+encodeURIComponent(FB_REDIRECT)+"&response_type=code&scope="+encodeURIComponent("pages_show_list,pages_manage_posts,pages_read_engagement")+"&auth_type=rerequest";
         return Response.redirect(auth,302);
       }
       if(url.pathname==="/api/facebook/callback"&&r.method==="GET"){
@@ -570,11 +570,12 @@ export default{async fetch(r,e){
         const llUrl="https://graph.facebook.com/v21.0/oauth/access_token?grant_type=fb_exchange_token&client_id="+encodeURIComponent(row.model)+"&client_secret="+encodeURIComponent(row.api_key)+"&fb_exchange_token="+encodeURIComponent(td.access_token);
         const lr=await fetch(llUrl);const ld=await lr.json().catch(()=>({}));
         const userToken=ld.access_token||td.access_token;
-        const pr=await fetch("https://graph.facebook.com/v21.0/me/accounts?fields=id,name,access_token,category&limit=100&access_token="+encodeURIComponent(userToken));
-        const pd=await pr.json().catch(()=>({}));
+        let next="https://graph.facebook.com/v21.0/me/accounts?fields=id,name,access_token,category&limit=100&access_token="+encodeURIComponent(userToken);
+        const pages=[];
+        while(next){const pr=await fetch(next);const pd=await pr.json().catch(()=>({}));
         if(!pr.ok)return J({error:"Page list fail",detail:pd.error?.message||pr.status},502);
+        pages.push(...(pd.data||[]));next=pd.paging&&pd.paging.next?pd.paging.next:null;}
         await e.DB.prepare("CREATE TABLE IF NOT EXISTS facebook_pages(page_id TEXT PRIMARY KEY,name TEXT,category TEXT,access_token TEXT,updated_at TEXT)").run();
-        const pages=pd.data||[];
         for(const pg of pages){
           await e.DB.prepare("INSERT INTO facebook_pages(page_id,name,category,access_token,updated_at) VALUES(?,?,?,?,datetime('now')) ON CONFLICT(page_id) DO UPDATE SET name=excluded.name,category=excluded.category,access_token=excluded.access_token,updated_at=datetime('now')").bind(String(pg.id),String(pg.name||""),String(pg.category||""),String(pg.access_token||"")).run();
         }
