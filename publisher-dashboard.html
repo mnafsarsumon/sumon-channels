@@ -110,7 +110,7 @@ footer{text-align:center;color:#6b5b8f;padding:18px 0 6px;font-size:13px}
  <div class="foot">সুমন · নীল · আকাশ · মনি · মুক্তা<br>Private hub — শুধু আমাদের ৫ email</div>
 </aside>
 
-<main>
+<main><section id="sync-status-20261220" style="background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-radius:16px;padding:16px 18px;margin:14px auto;max-width:980px;font-family:'Century Gothic','Hind Siliguri',sans-serif"><h2>📌 আজকের সত্যি Status — 20 Dec 2026</h2><ul><li>✅ YouTube connected 6: Khamare, BabuTV, Kintu, Muslima, Boka Baksho, Gatok</li><li>✅ Facebook 1 Page: রসুই ঘর — বাকি Page অন্য profile/business-এ</li><li>⛔ Kobiyal blocked phone too many times</li><li>⏳ Instagram/TikTok/Bilibili pending</li><li>✅ BizBondhu Trial 12/12 · Chatter Admin live · LifeDesk+BizBondhu confirm · BizBondhu logo বড়</li></ul></section>
 <div class="top"><div><h1 id="ttl" class="en">Dashboard</h1>
 <p id="sub">সব channel · সব platform — publish, pending, problem, analytics এক জায়গায়</p></div>
 <div class="tools" style="margin:0"><button class="btn" onclick="location.reload()">↻ Refresh</button>
@@ -147,7 +147,7 @@ footer{text-align:center;color:#6b5b8f;padding:18px 0 6px;font-size:13px}
  </div>
 
  <div class="panel"><h2>⭐ প্রথম ৭টা Channel — details সহ</h2>
- <p class="sub">BabuTV · Muslima · Khamare · Kintu · Kobiyal · Boka Baksho · Gatok — dashboard-এ registered/show করা আছে। <b>সৎ অবস্থা: platform API/OAuth connect এখনো pending</b>, তাই direct publish live নয়; icon/link চাপলে আসল channel খুলবে।</p>
+ <p class="sub">BabuTV · Muslima · Khamare · Kintu · Kobiyal · Boka Baksho · Gatok — dashboard-এ registered/show করা আছে। <b>সৎ অবস্থা: YouTube 6 connected, Facebook 1 Page রসুই ঘর, Kobiyal blocked (20 Dec)</b>; icon/link চাপলে আসল channel খুলবে।</p>
  <div class="six" id="sixCards"></div></div>
  <div class="grid" id="homeCards"></div>
  <div class="panel"><h2>⏰ Peak View Windows by Platform</h2>
@@ -301,7 +301,7 @@ function go(id){document.querySelectorAll("section.page").forEach(s=>s.classList
 /* home cards */
 $("homeCards").innerHTML=[
  ["—","Total Views (৫ platform)","API connect বাকি","c1"],
- ["0 / "+CHANNELS.length,"Connected Accounts","channel connect বাকি","c2"],
+ ["YT 6 · FB 1","Connected Accounts","Kobiyal blocked · IG/TikTok/Bilibili pending","c2"],
  ["—","Active Storage","cloud storage connect বাকি","c3"],
  ["—","Auto-Deleted Saved","publish verified হলেই delete","c4"],
  [nPub,"Published (queue)","এই browser-এর queue","c5"],
@@ -398,7 +398,7 @@ $("sixCards").innerHTML=SIX.map(c=>`<div class="a"><h3>${c.name}</h3>
  ${c.fb?`<p>📘 Facebook: ${/^[A-Za-z0-9.]+$/.test(c.fb)?`<a href="https://www.facebook.com/${c.fb}" target="_blank" rel="noopener">${c.fb} ↗</a>`:c.fb}</p>`:""}
  ${c.ig?`<p>📸 Instagram: ${c.ig.startsWith("—")?c.ig:`<a href="https://www.instagram.com/${c.ig}" target="_blank" rel="noopener">@${c.ig} ↗</a>`}</p>`:""}
  <p>✉️ Gmail: ${c.gmail}</p><p>${c.note}</p>
- <span class="badge ok">✓ Registered in dashboard</span> <span class="badge wait">API/OAuth connect pending</span></div>`).join("");
+ <span class="badge ok">✓ Registered in dashboard</span> <span class="badge wait">✅ YT 6 connected · FB 1 Page রসুই ঘর · ⛔ Kobiyal blocked (20 Dec)</span></div>`).join("");
 
 function openAdd(pid,channel){go("home");$("acPlatform").value=pid||"";
  if(channel)$("acHandle").placeholder="@handle — "+channel;
