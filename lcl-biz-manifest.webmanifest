@@ -1,0 +1,3 @@
+{
+"name":"LCL Biz — Complete BD Cross-Border Import ERP","short_name":"LCL Biz","description":"Complete ERP for Bangladesh cross-border importers. Product of PromoSiBD.","start_url":"./lcl-biz.html","scope":"./","display":"standalone","background_color":"#0b1220","theme_color":"#7c3aed","icons":[{"src":"lcl-biz-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
