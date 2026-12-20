@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LCL Biz — BD Cross-Border Import ERP | PromoSiBD</title>
+<meta name="description" content="LCL Biz: subscription ERP for Bangladesh cross-border importers — LCL shipment, landed cost, inventory and sales. A product of PromoSiBD.">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b1220;color:#e8eefc}
+a{color:#7dd3fc}.wrap{max-width:1080px;margin:auto;padding:28px 18px 56px}
+.hero{text-align:center;padding:42px 16px}.badge{letter-spacing:.18em;color:#fbbf24;font-size:12px}
+h1{font-size:52px;margin:10px 0}.sub{color:#b6c2dc;max-width:720px;margin:auto;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:26px 0}
+.card{background:#131d33;border:1px solid #26365a;border-radius:16px;padding:20px}.card p{color:#b6c2dc;line-height:1.55}
+.price{font-size:22px;font-weight:700;color:#fff}.note{background:#17233d;border-left:4px solid #fbbf24;padding:14px 16px;border-radius:10px;color:#dbe6ff;line-height:1.6}
+.login{max-width:420px;margin:28px auto;text-align:center}.g-recaptcha{display:flex;justify-content:center;margin:16px 0}
+button{background:#f59e0b;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer}
+#app{display:none}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #26365a;padding:10px;text-align:left}
+footer{text-align:center;color:#8fa3c8;margin-top:36px}
+</style>
+</head>
+<body><main class="wrap">
+<section class="hero"><div class="badge">PRODUCT OF PROMOSIBD</div><h1>📦 LCL Biz</h1>
+<p class="sub">Bangladesh cross-border import ERP for LCL shipments — supplier orders, CBM/weight consolidation, landed-cost calculation, inventory, sales and dues in one subscription workspace.</p></section>
+
+<section class="grid">
+<article class="card"><h2>🚢 LCL Shipment</h2><p>Booking, consolidation, ETA, port and customs status per shipment.</p></article>
+<article class="card"><h2>🧮 Landed Cost</h2><p>Product + freight + duty/tax + clearing + local delivery, allocated per unit.</p></article>
+<article class="card"><h2>🏬 Inventory &amp; Sales</h2><p>Stock, sales, customer dues and shipment-wise profit reports.</p></article>
+</section>
+
+<section><h2 style="text-align:center">Subscription Pricing</h2><div class="grid">
+<article class="card"><h3>Starter</h3><p class="price">Contact for pricing</p><p>1 user · shipments &amp; landed cost · manual activation</p></article>
+<article class="card"><h3>Pro</h3><p class="price">Contact for pricing</p><p>Team users · inventory, sales &amp; reports · manual activation</p></article>
+<article class="card"><h3>Enterprise</h3><p class="price">Contact for pricing</p><p>Multi-branch · priority support · custom setup</p></article>
+</div><p class="note">How subscription works: choose a plan, pay via bKash/Nagad/bank, admin confirms payment and activates your plan and expiry date. Prices will be published here once finalized — no hidden charge is taken on this page.</p></section>
+
+<section class="card login" id="loginBox"><h2>Sign in to LCL Biz</h2>
+<p>Complete reCAPTCHA, then sign in with Google. Sample preview only — real workspace access is activated after subscription confirmation.</p>
+<div class="g-recaptcha" data-sitekey="6Le0zkYuAAAAAM3WwHTBQHy2pT23t43CAAdM7osG"></div>
+<div id="g_id_onload" data-client_id="179104250244-td4272kk11f9gqdugge1tsvd8feucq7t.apps.googleusercontent.com" data-callback="onGoogle" data-auto_prompt="false"></div>
+<div class="g_id_signin" data-type="standard" data-size="large" data-theme="filled_blue" data-text="signin_with" data-shape="pill" data-logo_alignment="left"></div>
+<p id="msg" role="status"></p></section>
+
+<section class="card" id="app"><h2>Sample Dashboard (demo data only)</h2><p id="who"></p>
+<table><tr><th>Sample shipment</th><th>Route</th><th>Status</th><th>Landed cost</th></tr>
+<tr><td>SAMPLE-001</td><td>Guangzhou → Chattogram</td><td>In transit</td><td>Sample</td></tr>
+<tr><td>SAMPLE-002</td><td>Shenzhen → Dhaka</td><td>Customs</td><td>Sample</td></tr></table>
+<p class="note">No real customer, supplier or shipment data is shown or stored on this public page. Secure workspace access requires backend verification of the Google token, reCAPTCHA and subscription status.</p>
+<button onclick="signOut()">Sign out</button></section>
+
+<footer>LCL Biz · Product of PromoSiBD · <a href="resources.html">Resource Bank</a></footer>
+</main>
+<script>
+function onGoogle(r){
+  var t=(window.grecaptcha&&grecaptcha.getResponse())||'';
+  if(!t){document.getElementById('msg').textContent='Please complete reCAPTCHA first, then sign in again.';return;}
+  try{
+    var p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
+    document.getElementById('who').textContent='Signed in as '+(p.name||'')+' ('+(p.email||'')+') — sample preview';
+  }catch(e){document.getElementById('who').textContent='Signed in — sample preview';}
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+function signOut(){location.reload();}
+</script>
+</body></html>
