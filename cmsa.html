@@ -111,7 +111,7 @@ const CHANNELS = [
  {name:"Kobiyal",bn:"কবিয়াল",yt:"@kobiyalbd",fb:""},
  {name:"Tipponi",bn:"টিপ্পনি",yt:"@tipponibd",fb:"1495085320358505"},
  {name:"Goppobazz",bn:"গপ্পবাজ",yt:"@goppobazz",fb:"1512783501912965"},
- {name:"Muslima",bn:"মুসলিমা",yt:"@muslimabangla",fb:"1417008818169471"},
+ {name:"Muslima",bn:"মুসলিমা",yt:"@muslimabangla",fb:"1417008818169471",logo:"muslima-logo.jpg"},
  {name:"Khamare",bn:"খামারে",yt:"@khamarebd",fb:"100064022318068"},
  {name:"BabuTV",bn:"বাবু টিভি",yt:"@babuderbanglatv",fb:"1491167494077213"},
  {name:"Jibon Japon",bn:"জীবন যাপন",yt:"@life.jibonjapon",fb:"jibonjapon.life"},
@@ -131,6 +131,8 @@ function allChannels(){
 }
 function withCustom(rows){
   const have=new Set(rows.map(c=>(c.yt||"").toLowerCase()));
+  const localLogo={}; CHANNELS.forEach(c=>{ if(c.logo) localLogo[(c.yt||"").toLowerCase()]=c.logo; });
+  rows=rows.map(c=>localLogo[(c.yt||"").toLowerCase()]?{...c,logo:localLogo[(c.yt||"").toLowerCase()]}:c);
   const extra=allChannels().filter(c=>c.custom && !have.has(c.yt.toLowerCase()));
   return rows.concat(extra.map(c=>({...c,...publicMetrics(c)})));
 }
@@ -163,7 +165,7 @@ function logoHtml(c){
   const initial = esc([...(c.bn||c.name||"?")][0] || "?");
   const fallback = `<div class="logo logo-fallback" aria-hidden="true">${initial}</div>`;
   const handle = (c.yt||"").replace(/^@/,"");
-  const src = c.avatar || c.logo || c.thumbnail ||
+  const src = c.logo || c.avatar || c.thumbnail ||
     (handle ? `https://unavatar.io/youtube/@${encodeURIComponent(handle)}?fallback=false` : "");
   if(!src) return fallback;
   return `<img class="logo" src="${esc(src)}" alt="${esc(c.name)} logo" loading="lazy" referrerpolicy="no-referrer"
