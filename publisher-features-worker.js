@@ -12,16 +12,16 @@ async function pfTables(env){
 }
 async function pfCfg(env,k){try{const r=await env.DB.prepare('SELECT v FROM publisher_config WHERE k=?').bind(k).first();return r?r.v:null;}catch(e){return null;}}
 async function pfSetCfg(env,k,v){await env.DB.prepare('INSERT OR REPLACE INTO publisher_config(k,v) VALUES(?,?)').bind(k,v).run();}
-async function pfKey(env,provider){try{const r=await env.DB.prepare('SELECT key_value FROM api_keys WHERE provider=?').bind(provider).first();return r?r.key_value:null;}catch(e){return null;}}
+async function pfKey(env,provider){try{const r=await env.DB.prepare('SELECT api_key FROM api_keys WHERE provider=?').bind(provider).first();return r?r.api_key:null;}catch(e){return null;}}
 async function pfPinOk(env,request){const pin=await pfCfg(env,'admin_pin');if(!pin)return true;return request.headers.get('x-publisher-pin')===pin;}
 function pfSlots(platform,days){const hours=PF_BEST[platform]||PF_BEST.youtube;const out=[];const now=Date.now();for(let d=0;d<(days||90)&&out.length<12;d++){for(const h of hours){const t=new Date(now+d*864e5);t.setUTCHours(h-6,0,0,0);if(t.getTime()>now+36e5)out.push(t.toISOString());if(out.length>=12)break;}}return out;}
 async function pfBestTime(env,platform){
- let history=[];try{const r=await env.DB.prepare("SELECT platform,created_at FROM publish_log WHERE status='ok' ORDER BY id DESC LIMIT 500").all();const counts={};for(const row of (r.results||[])){if(platform&&row.platform!==platform)continue;const h=(new Date(String(row.created_at).replace(' ','T')+'Z').getUTCHours()+6)%24;counts[h]=(counts[h]||0)+1;}history=Object.keys(counts).map(h=>({hour_bd:+h,published:counts[h]})).sort((a,b)=>b.published-a.published);}catch(e){}
- return {platform:platform||'all',timezone:'Asia/Dhaka',best_hours_bd:PF_BEST[platform]||[19,20,21,12],suggested_slots:pfSlots(platform,90),history:history,source:history.length?'publish_log + BD prime-time defaults':'BD prime-time defaults (publish history will refine this)'};
+ let history=[];try{const r=await env.DB.prepare("SELECT platform,created_at FROM publish_queue WHERE status='ok' ORDER BY id DESC LIMIT 500").all();const counts={};for(const row of (r.results||[])){if(platform&&row.platform!==platform)continue;const h=(new Date(String(row.created_at).replace(' ','T')+'Z').getUTCHours()+6)%24;counts[h]=(counts[h]||0)+1;}history=Object.keys(counts).map(h=>({hour_bd:+h,published:counts[h]})).sort((a,b)=>b.published-a.published);}catch(e){}
+ return {platform:platform||'all',timezone:'Asia/Dhaka',best_hours_bd:PF_BEST[platform]||[19,20,21,12],suggested_slots:pfSlots(platform,90),history:history,source:history.length?'publish_queue + BD prime-time defaults':'BD prime-time defaults (publish history will refine this)'};
 }
 async function pfClaude(env,prompt,maxTokens){
  const key=await pfKey(env,'claude');if(!key)return {ok:false,error:'claude_not_connected'};
- const model=(await pfCfg(env,'claude_model'))||'claude-sonnet-4-20250514';
+ const krow=await env.DB.prepare("SELECT model FROM api_keys WHERE provider='claude'").first().catch(()=>null);const model=(await pfCfg(env,'claude_model'))||(krow&&krow.model)||'claude-sonnet-4-20250514';
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model:model,max_tokens:maxTokens||600,messages:[{role:'user',content:prompt}]})});
  const j=await r.json();if(!r.ok)return {ok:false,error:(j.error&&j.error.message)||('claude_http_'+r.status)};
  return {ok:true,model:model,text:(j.content||[]).map(c=>c.text||'').join('')};
@@ -33,14 +33,14 @@ async function pfTelegram(env,text){
  return {ok:r.ok,status:r.status};
 }
 async function pfYtToken(env,channel){
- const row=await env.DB.prepare('SELECT * FROM yt_tokens WHERE channel=?').bind(channel).first();
+ const row=await env.DB.prepare('SELECT * FROM youtube_tokens WHERE channel=?').bind(channel).first();
  if(!row)throw new Error('youtube_channel_not_connected');
  if(row.access_token&&row.expires_at&&new Date(row.expires_at).getTime()>Date.now()+6e4)return {token:row.access_token,row:row};
- const raw=await pfKey(env,'google_oauth');if(!raw)throw new Error('google_oauth_not_configured');
- const cfg=JSON.parse(raw);
+ const cred=await env.DB.prepare("SELECT api_key,model FROM api_keys WHERE provider='youtube_client'").first();if(!cred)throw new Error('youtube_client_not_configured');
+ const cfg={client_id:cred.model,client_secret:cred.api_key};
  const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:cfg.client_id,client_secret:cfg.client_secret,refresh_token:row.refresh_token,grant_type:'refresh_token'})});
  const j=await r.json();if(!j.access_token)throw new Error('youtube_token_refresh_failed');
- try{await env.DB.prepare('UPDATE yt_tokens SET access_token=?,expires_at=? WHERE channel=?').bind(j.access_token,new Date(Date.now()+(j.expires_in||3600)*1000).toISOString(),channel).run();}catch(e){}
+ try{await env.DB.prepare('UPDATE youtube_tokens SET access_token=?,expires_at=? WHERE channel=?').bind(j.access_token,new Date(Date.now()+(j.expires_in||3600)*1000).toISOString(),channel).run();}catch(e){}
  return {token:j.access_token,row:row};
 }
 async function pfPublishYoutube(env,item){
@@ -78,7 +78,7 @@ async function pfPublishNow(env,item){
  const okCount=results.filter(r=>r.ok).length;
  const status=okCount===results.length?'published':(okCount?'partial':'failed');
  await env.DB.prepare("UPDATE publisher_items SET status=?,results=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(status,JSON.stringify(results),item.id).run();
- try{for(const r of results)await env.DB.prepare('INSERT INTO publish_log(channel,platform,title,status,detail) VALUES(?,?,?,?,?)').bind(item.channel||'',r.platform,item.title||'',r.ok?'ok':'error',r.url||r.error||'').run();}catch(e){}
+ try{for(const r of results)await env.DB.prepare('INSERT INTO publish_queue(channel,platform,title,status,detail) VALUES(?,?,?,?,?)').bind(item.channel||'',r.platform,item.title||'',r.ok?'ok':'error',r.url||r.error||'').run();}catch(e){}
  await pfTelegram(env,'Publisher: '+(item.title||('#'+item.id))+' -> '+status);
  return {id:item.id,status:status,results:results};
 }
@@ -94,8 +94,8 @@ async function pfInboxSync(env){
    for(const conv of (dj.data||[]))for(const m of ((conv.messages&&conv.messages.data)||[])){await env.DB.prepare('INSERT OR IGNORE INTO publisher_inbox(kind,platform,external_id,author,text) VALUES(?,?,?,?,?)').bind('dm','facebook',m.id,(m.from&&m.from.name)||'',m.message||'').run();out.facebook_dm++;}
   }else out.errors.push('facebook_page_not_connected');
  }catch(e){out.errors.push('facebook:'+String(e.message||e));}
- try{const rows=await env.DB.prepare('SELECT * FROM yt_tokens').all();
-  for(const row of (rows.results||[])){const cid=row.channel_id||row.yt_channel_id;if(!cid)continue;
+ try{const rows=await env.DB.prepare('SELECT * FROM youtube_tokens').all();
+  for(const row of (rows.results||[])){const t0=await pfYtToken(env,row.channel);const ch=await (await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true',{headers:{Authorization:'Bearer '+t0.token}})).json();const cid=ch.items&&ch.items[0]&&ch.items[0].id;if(!cid)continue;
    const t=await pfYtToken(env,row.channel);
    const r=await fetch('https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&allThreadsRelatedToChannelId='+encodeURIComponent(cid)+'&maxResults=20',{headers:{Authorization:'Bearer '+t.token}});
    const j=await r.json();
@@ -123,7 +123,7 @@ export async function handlePublisherFeatures(request,env,url){
   }
   if(method!=='GET'&&!(await pfPinOk(env,request)))return pfJson({ok:false,error:'publisher_pin_required'},401);
   if(path==='/api/publisher/features'&&method==='GET'){
-   let yt={c:0},fb={c:0};try{yt=await env.DB.prepare('SELECT COUNT(*) c FROM yt_tokens').first();}catch(e){}try{fb=await env.DB.prepare('SELECT COUNT(*) c FROM facebook_pages').first();}catch(e){}
+   let yt={c:0},fb={c:0};try{yt=await env.DB.prepare('SELECT COUNT(*) c FROM youtube_tokens').first();}catch(e){}try{fb=await env.DB.prepare('SELECT COUNT(*) c FROM facebook_pages').first();}catch(e){}
    return pfJson({ok:true,platforms:{youtube:{connected:(yt.c||0)>0,channels:yt.c||0},facebook:{connected:(fb.c||0)>0,pages:fb.c||0},instagram:{connected:false,status:'pending_connect'},tiktok:{connected:false,status:'pending_connect'},bilibili:{connected:false,status:'pending_connect'}},features:{one_click_publish:true,compression:'browser',schedule_months:3,best_time:true,skip:true,cloud_delete:true,comment_inbox:true,dm_inbox:true,first_comment:true,caption_template:true,ai_rescheduler:true,telegram_bot:!!(await pfCfg(env,'telegram_token')),claude_connect:!!(await pfKey(env,'claude')),pin_set:!!(await pfCfg(env,'admin_pin')),r2_media:!!env.MEDIA}});
   }
   if(path==='/api/publisher/items'&&method==='GET'){
@@ -189,7 +189,7 @@ export async function handlePublisherFeatures(request,env,url){
    if(body.telegram_chat_id)await pfSetCfg(env,'telegram_chat_id',String(body.telegram_chat_id));
    if(body.admin_pin)await pfSetCfg(env,'admin_pin',String(body.admin_pin));
    if(body.claude_model)await pfSetCfg(env,'claude_model',body.claude_model);
-   if(body.claude_api_key)await env.DB.prepare("INSERT OR REPLACE INTO api_keys(provider,key_value) VALUES('claude',?)").bind(body.claude_api_key).run();
+   if(body.claude_api_key)await env.DB.prepare("INSERT OR REPLACE INTO api_keys(provider,api_key) VALUES('claude',?)").bind(body.claude_api_key).run();
    let webhook=null;const token=await pfCfg(env,'telegram_token');
    if(token&&body.set_webhook){const r=await fetch('https://api.telegram.org/bot'+token+'/setWebhook',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:url.origin+'/api/publisher/telegram-webhook'})});webhook={ok:r.ok,status:r.status};}
    return pfJson({ok:true,telegram_bot:!!token,claude_connect:!!(await pfKey(env,'claude')),webhook:webhook});
