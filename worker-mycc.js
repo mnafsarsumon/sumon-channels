@@ -2,7 +2,7 @@
 // unchanged to worker-v3.js, so existing products/app routes are not touched.
 // Pricing: 365 BDT/year (1 BDT/day), 7-day trial, TrxID-only checkout,
 // payment approval by Master Admin Sumon (Super Admin).
-import baseWorker from './worker-v3.js';
+import baseWorker from './worker-v3.js';import { handlePublisherFeatures } from './publisher-features-worker.js';
 
 const MYCC = {
   product: 'MYCC',
@@ -189,6 +189,6 @@ export default {
       try { return await handleMycc(request, env, url); }
       catch (err) { return myccJson({ ok: false, error: 'MYCC backend error', detail: String(err && err.message || err) }, 500); }
     }
-    return baseWorker.fetch(request, env, ctx);
+    if (url.pathname.startsWith('/api/publisher')) { try { return await handlePublisherFeatures(request, env, url); } catch (err) { return myccJson({ ok: false, error: 'Publisher backend error', detail: String(err && err.message || err) }, 500); } } return baseWorker.fetch(request, env, ctx);
   }
 };
