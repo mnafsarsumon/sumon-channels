@@ -153,7 +153,7 @@ const fmt = n => n==null ? "— unverified" : n>=1e6 ? (n/1e6).toFixed(1)+"M" : 
 /* Exact number, YouTube channel-page-er shathe miliye dekhar jonno (2.6K na, 2,597). */
 const fmtExact = n => n==null ? "—" : Math.round(n).toLocaleString("en-US");
 const gainedOf = c => c.subsGained ?? c.subs; // period gross gained, total/net na
-const mismatchOf = c => c.identityOk===false || (c.ytHandle&&c.yt&&c.ytHandle.toLowerCase()!==c.yt.toLowerCase());
+const mismatchOf = c => !c.publicData && (c.identityOk===false || (c.ytHandle&&c.yt&&c.ytHandle.toLowerCase()!==c.yt.toLowerCase()));
 const $ = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 
@@ -203,8 +203,9 @@ function render(){
   <article class="card">
     <div class="cardhead">${logoHtml(c)}<div class="titles">
     <h2>${c.bn} <span style="color:var(--muted);font-size:15px">${c.name}</span></h2>
-    <div class="handle">${c.yt||"YouTube handle pending"}${c.ytHandle&&c.yt&&c.ytHandle.toLowerCase()!==c.yt.toLowerCase()?` <span style="color:#f87171">⚠ token channel: ${esc(c.ytHandle)}</span>`:""}</div>
+    <div class="handle">${c.yt||"YouTube handle pending"}${c.publicData?` <span style="color:var(--accent);border:1px solid #8a6408;border-radius:999px;padding:1px 8px;font-size:12px">Public data</span>`:""}${!c.publicData&&c.ytHandle&&c.yt&&c.ytHandle.toLowerCase()!==c.yt.toLowerCase()?` <span style="color:#f87171">⚠ token channel: ${esc(c.ytHandle)}</span>`:""}</div>
     </div></div>
+    ${c.publicData?`<div style="color:var(--muted);font-size:13px;margin-top:6px">Public data: total subscriber/video/lifetime view channel page theke. Period analytics (views/watch/gained) OAuth chara paoa jay na, tai — dekhano.</div>`:""}
     ${mismatchOf(c)?`<div style="color:#f87171;font-size:13px;margin-top:6px">⚠ Ei card-er number ${esc(c.ytHandle||"onno channel")}-er, ${esc(c.yt)}-er na. Total theke bad deya hoyeche — sothik account diye reconnect lagbe.</div>`:""}
     <div class="links">
       ${c.yt?`<a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/${c.yt}">▶ YouTube</a>`:""}
@@ -220,12 +221,12 @@ function render(){
       <div class="m"><small>Subscribers gained / lost / net (শেষ ${days} দিন)</small><b>${gainedOf(c)==null?"—":"+"+fmtExact(gainedOf(c))+(c.subsLost==null?" / lost —":" / −"+fmtExact(c.subsLost)+" / net "+((c.subsNet??0)>=0?"+":"")+fmtExact(c.subsNet))}</b></div>
       <div class="m"><small>Watch Time ঘণ্টা (শেষ ${days} দিন)</small><b>${fmtExact(c.watchHours)}</b></div>
       <div class="m"><small>Avg View</small><b>${c.avgViewSec?Math.round(c.avgViewSec)+"s":"—"}</b></div>
-      <div class="m"><small>CTR (thumbnail)</small><b>${c.ctr==null?"— Reporting API pending":c.ctr+"%"}</b></div>
-      <div class="m"><small>Connected</small><b style="font-size:13px">${c.connected?(c.connected.youtube?"YouTube ✓":"YouTube ✗")+" · "+(c.connected.facebook?"FB ✓":"FB ✗"):(c.monetization||"Unverified")}</b></div>
-      <div class="m"><small>Revenue est. (শেষ ${days} দিন)</small><b>$${(c.revenue||0).toFixed(2)}</b></div>
+      <div class="m"><small>CTR (thumbnail)</small><b>${c.ctr==null?(c.publicData?"— public data":"— Reporting API pending"):c.ctr+"%"}</b></div>
+      <div class="m"><small>Connected</small><b style="font-size:13px">${c.publicData?"Public data (OAuth nai)":c.connected?(c.connected.youtube?"YouTube ✓":"YouTube ✗")+" · "+(c.connected.facebook?"FB ✓":"FB ✗"):(c.monetization||"Unverified")}</b></div>
+      <div class="m"><small>Revenue est. (শেষ ${days} দিন)</small><b>${c.revenue==null?"—":"$"+c.revenue.toFixed(2)}</b></div>
     </div>
     ${c.shortsPct!=null?`<div class="bar"><i class="shorts" style="width:${c.shortsPct}%"></i><i class="long" style="width:${100-c.shortsPct}%"></i></div>
-    <div class="legend">Shorts ${c.shortsPct}% · Long ${100-c.shortsPct}%${c.traffic&&Object.keys(c.traffic).length?" · Traffic: "+Object.entries(c.traffic).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+" "+v+"%").join(", "):""}</div>`:`<div class="legend" style="margin-top:14px">Shorts vs Long · Traffic Source: — unverified (OAuth lagbe)</div>`}
+    <div class="legend">Shorts ${c.shortsPct}% · Long ${100-c.shortsPct}%${c.traffic&&Object.keys(c.traffic).length?" · Traffic: "+Object.entries(c.traffic).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+" "+v+"%").join(", "):""}</div>`:`<div class="legend" style="margin-top:14px">Shorts vs Long · Traffic Source: — ${c.publicData?"public data, OAuth lagbe":"unverified (OAuth lagbe)"}</div>`}
   </article>`).join("") || `<p>কোনো channel মিললো না।</p>`;
 
   $("updated").textContent = "Updated: " + new Date().toLocaleTimeString("en-GB") + (LIVE?" · LIVE API":" · PUBLIC DATA 2026-12-21");
