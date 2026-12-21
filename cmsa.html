@@ -54,7 +54,7 @@ footer{color:var(--muted);text-align:center;padding:28px;font-size:14px}
   <input id="search" type="search" placeholder="Channel খুঁজুন… (নাম / handle)">
   <select id="platform"><option value="all">সব Platform</option><option value="youtube">YouTube আছে</option><option value="facebook">Facebook আছে</option></select>
   <select id="sort">
-    <option value="views">Sort: Views বেশি</option><option value="ctr">Sort: CTR বেশি</option>
+    <option value="views">Sort: Views (period) বেশি</option><option value="totalSubscribers">Sort: Total Subscribers বেশি</option><option value="totalViews">Sort: Lifetime Views বেশি</option><option value="ctr">Sort: CTR বেশি</option>
     <option value="watch">Sort: Watch Time বেশি</option><option value="revenue">Sort: Revenue বেশি</option>
     <option value="name">Sort: নাম</option>
   </select>
@@ -84,6 +84,17 @@ footer{color:var(--muted);text-align:center;padding:28px;font-size:14px}
 </section>
 
 <section class="totals" id="totals"></section>
+<section aria-label="Website visitor analytics" style="margin:26px 0">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+    <div><h2 style="margin:0">🌐 Sites</h2>
+    <div class="sub">Realtime (শেষ ৩০ মিনিট) · Daily visitor · কতক্ষণ ছিল · কী কী করেছে (page/event) · GA4 + Cloudflare</div></div>
+    <select id="siteRange" style="background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 14px">
+      <option value="today" selected>আজ</option><option value="yesterday">গতকাল</option>
+      <option value="7d">শেষ ৭ দিন</option><option value="28d">শেষ ২৮ দিন</option></select>
+  </div>
+  <div class="sub" id="sitesUpdated" style="margin:10px 0">Site data load হচ্ছে…</div>
+  <div class="grid" id="sitesGrid"></div>
+</section>
 <main class="grid" id="grid"></main>
 <footer>Courtesy: Product of PROMOSIBD · Public check 2026-12-21: channel exists verified, subscriber/video count text-fetch-e ashe nai = unverified. CTR/watch time/revenue OAuth chara unverified.</footer>
 </div>
@@ -129,13 +140,18 @@ function withCustom(rows){
    CTR/watch/revenue/traffic OAuth chara unverified. */
 function publicMetrics(c){
   return {views:null,ctr:null,watchHours:null,avgViewSec:null,
-    subs:(c.yt==="@life.jibonjapon"?3:null),videos:null,revenue:null,shortsPct:null,
+    totalSubscribers:(c.yt==="@life.jibonjapon"?3:null),subscribersHidden:false,
+    totalVideos:null,totalViews:null,subsGained:null,subs:null,revenue:null,shortsPct:null,
     traffic:{}, monetization:(c.yt==="@life.jibonjapon"?"Not eligible (3/1000 subs, 2026-12-18)":"Unverified — subs/watch hours public na")};
 }
 let DATA = allChannels().map(c=>({...c, ...publicMetrics(c)}));
 let LIVE = false;
 
 const fmt = n => n==null ? "— unverified" : n>=1e6 ? (n/1e6).toFixed(1)+"M" : n>=1e3 ? (n/1e3).toFixed(1)+"K" : ""+Math.round(n);
+/* Exact number, YouTube channel-page-er shathe miliye dekhar jonno (2.6K na, 2,597). */
+const fmtExact = n => n==null ? "—" : Math.round(n).toLocaleString("en-US");
+const gainedOf = c => c.subsGained ?? c.subs; // period gross gained, total/net na
+const mismatchOf = c => c.identityOk===false || (c.ytHandle&&c.yt&&c.ytHandle.toLowerCase()!==c.yt.toLowerCase());
 const $ = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 
@@ -159,14 +175,25 @@ function render(){
   let rows = DATA.filter(c =>
     (c.name+" "+c.bn+" "+c.yt).toLowerCase().includes(q) &&
     (pf==="all" || (pf==="youtube" && c.yt) || (pf==="facebook" && c.fb)));
-  const key = {views:"views",ctr:"ctr",watch:"watchHours",revenue:"revenue"}[sort];
+  const key = {views:"views",totalSubscribers:"totalSubscribers",totalViews:"totalViews",ctr:"ctr",watch:"watchHours",revenue:"revenue"}[sort];
   rows.sort((a,b)=> sort==="name" ? a.name.localeCompare(b.name) : (b[key]||0)-(a[key]||0));
 
-  const t = rows.reduce((a,c)=>({views:a.views+(c.views||0),watch:a.watch+(c.watchHours||0),subs:a.subs+(c.subs||0),rev:a.rev+(c.revenue||0),ctr:a.ctr+(c.ctr||0)}),{views:0,watch:0,subs:0,rev:0,ctr:0});
+  const days = $("range").value;
+  const okRows = rows.filter(c=>!mismatchOf(c)); // vul-channel number total-e na
+  const sumOrNull = k => okRows.some(c=>c[k]!=null) ? okRows.reduce((a,c)=>a+(c[k]||0),0) : null;
+  const t = {views:okRows.reduce((a,c)=>a+(c.views||0),0),watch:okRows.reduce((a,c)=>a+(c.watchHours||0),0),
+    gained:okRows.reduce((a,c)=>a+(gainedOf(c)||0),0),rev:okRows.reduce((a,c)=>a+(c.revenue||0),0),
+    ctr:rows.reduce((a,c)=>a+(c.ctr||0),0),
+    totalSubs:sumOrNull("totalSubscribers"),totalVideos:sumOrNull("totalVideos"),totalViews:sumOrNull("totalViews")};
   $("totals").innerHTML = [
-    ["মোট Views",fmt(t.views)],["Watch Time (ঘণ্টা)",fmt(t.watch)],
+    ["মোট Subscriber (সব channel)",fmtExact(t.totalSubs)],
+    ["মোট Video",fmtExact(t.totalVideos)],
+    ["Lifetime Views (মোট)",fmtExact(t.totalViews)],
+    [`Views (শেষ ${days} দিন)`,fmtExact(t.views)],
+    [`নতুন Subscriber (শেষ ${days} দিন)`,"+"+fmtExact(t.gained)],
+    [`Watch Time ঘণ্টা (শেষ ${days} দিন)`,fmtExact(t.watch)],
     ["গড় CTR",rows.some(c=>c.ctr!=null)?(t.ctr/rows.filter(c=>c.ctr!=null).length).toFixed(1)+"%":"— pending"],
-    ["নতুন Subscriber","+"+fmt(t.subs)],["Revenue (est.)","$"+t.rev.toFixed(2)],
+    ["Revenue est. ($)",t.rev.toFixed(2)],
     ["Channel",rows.length+" / "+DATA.length]
   ].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join("");
 
@@ -174,8 +201,9 @@ function render(){
   <article class="card">
     <div class="cardhead">${logoHtml(c)}<div class="titles">
     <h2>${c.bn} <span style="color:var(--muted);font-size:15px">${c.name}</span></h2>
-    <div class="handle">${c.yt||"YouTube handle pending"}</div>
+    <div class="handle">${c.yt||"YouTube handle pending"}${c.ytHandle&&c.yt&&c.ytHandle.toLowerCase()!==c.yt.toLowerCase()?` <span style="color:#f87171">⚠ token channel: ${esc(c.ytHandle)}</span>`:""}</div>
     </div></div>
+    ${mismatchOf(c)?`<div style="color:#f87171;font-size:13px;margin-top:6px">⚠ Ei card-er number ${esc(c.ytHandle||"onno channel")}-er, ${esc(c.yt)}-er na. Total theke bad deya hoyeche — sothik account diye reconnect lagbe.</div>`:""}
     <div class="links">
       ${c.yt?`<a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/${c.yt}">▶ YouTube</a>`:""}
       ${c.fb?`<a class="fb" target="_blank" rel="noopener" href="https://www.facebook.com/${/^\d+$/.test(c.fb)?"profile.php?id="+c.fb:c.fb}">f Facebook</a>`:""}
@@ -183,12 +211,16 @@ function render(){
       ${c.custom?`<button class="removeBtn" data-remove="${c.yt}">Remove</button>`:""}
     </div>
     <div class="metrics">
-      <div class="m"><small>Views</small><b>${fmt(c.views)}</b></div>
-      <div class="m"><small>CTR (thumbnail)</small><b>${c.ctr==null?"— Reporting API pending":c.ctr+"%"}</b></div>
-      <div class="m"><small>Watch Time (ঘণ্টা)</small><b>${fmt(c.watchHours)}</b></div>
+      <div class="m"><small>Total Subscribers (channel page)</small><b>${c.subscribersHidden?"Hidden":fmtExact(c.totalSubscribers)}</b></div>
+      <div class="m"><small>Total Videos</small><b>${fmtExact(c.totalVideos)}</b></div>
+      <div class="m"><small>Lifetime Views (মোট)</small><b>${fmtExact(c.totalViews)}</b></div>
+      <div class="m"><small>Views (শেষ ${days} দিন)</small><b>${fmtExact(c.views)}</b></div>
+      <div class="m"><small>Subscribers gained / lost / net (শেষ ${days} দিন)</small><b>${gainedOf(c)==null?"—":"+"+fmtExact(gainedOf(c))+(c.subsLost==null?" / lost —":" / −"+fmtExact(c.subsLost)+" / net "+((c.subsNet??0)>=0?"+":"")+fmtExact(c.subsNet))}</b></div>
+      <div class="m"><small>Watch Time ঘণ্টা (শেষ ${days} দিন)</small><b>${fmtExact(c.watchHours)}</b></div>
       <div class="m"><small>Avg View</small><b>${c.avgViewSec?Math.round(c.avgViewSec)+"s":"—"}</b></div>
-      <div class="m"><small>Subscribers gained</small><b>${c.subs==null?"— unverified":"+"+fmt(c.subs)}</b></div>
+      <div class="m"><small>CTR (thumbnail)</small><b>${c.ctr==null?"— Reporting API pending":c.ctr+"%"}</b></div>
       <div class="m"><small>Connected</small><b style="font-size:13px">${c.connected?(c.connected.youtube?"YouTube ✓":"YouTube ✗")+" · "+(c.connected.facebook?"FB ✓":"FB ✗"):(c.monetization||"Unverified")}</b></div>
+      <div class="m"><small>Revenue est. (শেষ ${days} দিন)</small><b>$${(c.revenue||0).toFixed(2)}</b></div>
     </div>
     ${c.shortsPct!=null?`<div class="bar"><i class="shorts" style="width:${c.shortsPct}%"></i><i class="long" style="width:${100-c.shortsPct}%"></i></div>
     <div class="legend">Shorts ${c.shortsPct}% · Long ${100-c.shortsPct}%${c.traffic&&Object.keys(c.traffic).length?" · Traffic: "+Object.entries(c.traffic).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+" "+v+"%").join(", "):""}</div>`:`<div class="legend" style="margin-top:14px">Shorts vs Long · Traffic Source: — unverified (OAuth lagbe)</div>`}
@@ -249,6 +281,63 @@ $("addForm").addEventListener("submit",async e=>{
     msg.textContent = res.ok ? "Saved: "+ch.name+" — local + backend." : "Saved local: "+ch.name+". Backend POST ekhono ready na ("+res.status+"), pore sync hobe.";
   }catch(err){ msg.textContent="Saved local: "+ch.name+". Backend offline, pore sync hobe."; }
 });
+
+
+/* ===== 5-site visitor analytics (GA4 realtime+daily, Cloudflare check) ===== */
+const durFmt = sec => sec==null ? "—" : sec>=3600 ? Math.floor(sec/3600)+"h "+Math.round(sec%3600/60)+"m"
+  : sec>=60 ? Math.floor(sec/60)+"m "+Math.round(sec%60)+"s" : Math.round(sec)+"s";
+function siteCard(s){
+  const g=s.ga4, r=s.realtime, cf=s.cloudflare;
+  const list=(rows,label,val)=>rows&&rows.length?rows.slice(0,5).map(x=>
+    `<div><span>${esc(label(x))}</span><b>${fmtExact(val(x))}</b></div>`).join(""):"<div><span>— data nai</span><b>—</b></div>";
+  return `<article class="card">
+    <div class="cardhead">${logoHtml({...s,logo:s.logo||("https://"+s.domain+"/favicon.ico")})}<div class="titles">
+    <h2>${esc(s.bn)} <span style="color:var(--muted);font-size:15px">${esc(s.name)}</span></h2>
+    <div class="handle"><a style="color:var(--accent)" target="_blank" rel="noopener" href="https://${esc(s.domain)}">${esc(s.domain)}</a>
+      · GA4 ${s.configured?.ga4?"✓":"✗ property ID baki"} · Cloudflare ${s.configured?.cloudflare?"✓":"✗ site tag baki"}</div>
+    </div></div>
+    <div class="metrics">
+      <div class="m"><small>🔴 এখন Active (শেষ ৫ মিনিট)</small><b>${r?fmtExact(r.activeLast5Min):"—"}</b></div>
+      <div class="m"><small>Active (শেষ ৩০ মিনিট)</small><b>${r?fmtExact(r.activeLast30Min):"—"}</b></div>
+      <div class="m"><small>Visitor (range)</small><b>${g?fmtExact(g.visitors):"—"}</b></div>
+      <div class="m"><small>Session / Pageview</small><b>${g?fmtExact(g.sessions)+" / "+fmtExact(g.pageViews):"—"}</b></div>
+      <div class="m"><small>কতক্ষণ ছিল (avg engagement/session)</small><b>${g?durFmt(g.avgEngagementSecPerSession):"—"}</b></div>
+      <div class="m"><small>Avg session duration</small><b>${g?durFmt(g.avgSessionDurationSec):"—"}</b></div>
+      <div class="m"><small>Engaged session</small><b>${g?fmtExact(g.engagedSessions)+" ("+g.engagementRatePct+"%)":"—"}</b></div>
+      <div class="m"><small>Purchase / Revenue</small><b>${g?fmtExact(g.purchases)+" / "+fmtExact(g.purchaseRevenue):"—"}</b></div>
+      <div class="m"><small>Cloudflare visits / pageviews</small><b>${cf?fmtExact(cf.visits)+" / "+fmtExact(cf.pageViews):"—"}</b></div>
+      <div class="m"><small>Realtime pageview / event (৩০ মিনিট)</small><b>${r?fmtExact(r.pageViewsLast30Min)+" / "+fmtExact(r.eventsLast30Min):"—"}</b></div>
+    </div>
+    <div class="traffic"><b>কী কী করেছে — Top page</b>${list(g?.topPages,x=>x.pagePath||x.pageTitle,x=>x.screenPageViews)}</div>
+    <div class="traffic"><b>Event (কাজ)</b>${list(g?.events,x=>x.eventName,x=>x.eventCount)}</div>
+    <div class="traffic"><b>Realtime page</b>${list(r?.topPages,x=>x.unifiedScreenName,x=>x.activeUsers)}</div>
+    <div class="traffic"><b>কোথা থেকে এসেছে</b>${list(g?.sources,x=>(x.sessionDefaultChannelGroup||"")+" · "+(x.sessionSourceMedium||""),x=>x.sessions)}</div>
+    <div class="traffic"><b>Device / জায়গা</b>${list(g?.devices,x=>x.deviceCategory,x=>x.activeUsers)}${list(g?.geo,x=>(x.city||"")+", "+(x.country||""),x=>x.activeUsers)}</div>
+    ${s.errors&&s.errors.length?`<div class="legend" style="color:#f87171">⚠ ${esc(s.errors.join(" · "))}</div>`:""}
+  </article>`;
+}
+async function refreshSites(){
+  const base=API_URL.replace(/\/api\/metrics.*$/,"");
+  try{
+    const res=await fetch(base+"/api/sites?range="+encodeURIComponent($("siteRange").value),{});
+    if(!res.ok) throw new Error(res.status);
+    const json=await res.json();
+    $("sitesGrid").innerHTML=(json.sites||[]).map(siteCard).join("");
+    $("sitesUpdated").textContent="Site updated: "+new Date(json.updatedAt).toLocaleTimeString("en-GB")
+      +" · "+json.rangeLabel+" · Asia/Dhaka"+(json.live?" · LIVE":" · GA4/Cloudflare connect baki");
+  }catch(e){
+    const STATIC_SITES=[
+      {slug:"biyeshadi",name:"Biyeshadi",bn:"বিয়েশাদী",domain:"biyeshadi.xyz"},
+      {slug:"asteenlife",name:"Asteen Life",bn:"আস্তীন লাইফ",domain:"asteenlifestyle.com"},
+      {slug:"shokolbazar",name:"Shokol Bazar",bn:"সকল বাজার",domain:"shokolbazar.com"},
+      {slug:"dropbazar",name:"DropBazzar",bn:"ড্রপবাজার",domain:"dropbazzar.com"},
+      {slug:"combobazar",name:"ComboBazar",bn:"কম্বোবাজার",domain:"combobazar.shokolbazar.com"}];
+    $("sitesGrid").innerHTML=STATIC_SITES.map(s=>siteCard({...s,configured:{ga4:false,cloudflare:false}})).join("");
+    $("sitesUpdated").textContent="Sites section ready — live number-er jonno backend deploy + GA4 connect baki.";
+  }
+}
+$("siteRange").addEventListener("change",refreshSites);
+refreshSites(); setInterval(refreshSites,60000);
 
 let left=60;
 setInterval(()=>{ left--; if(left<=0){ left=60; refresh(); } $("countdown").textContent=left; },1000);
