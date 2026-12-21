@@ -1,445 +1,158 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BizBondhu Control Room — সব Module | Product of promosibd</title>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BizBondhu Master Control — Product of promosibd</title>
+<link rel="icon" href="bizbondhu-logo.png">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:'Century Gothic','Hind Siliguri','Noto Sans Bengali',sans-serif;background:#f4f6fb;color:#000}
-header{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;padding:18px;text-align:center}
-header h1{margin:0;font-size:26px}header p{margin:4px 0 0}
-.wrap{max-width:1100px;margin:auto;padding:14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.stat{border-radius:16px;padding:16px;color:#fff;font-weight:700}.stat b{font-size:26px;display:block}
-.s1{background:#2563eb}.s2{background:#16a34a}.s3{background:#f97316}.s4{background:#db2777}.s5{background:#0891b2}
-.tabs{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.tabs button{min-width:132px;white-space:nowrap;font-size:15px!important}.tabs button{flex:1;padding:13px;border:0;border-radius:999px;font-size:17px;font-weight:700;cursor:pointer;background:#e5e7eb}
-.tabs button.on{background:#7c3aed;color:#fff}
-.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0002}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-label{font-size:14px;font-weight:700}input,select,textarea{width:100%;padding:11px;border:2px solid #ddd;border-radius:10px;font-size:16px;margin-top:4px;font-family:inherit}
-.btn{background:#16a34a;color:#fff;border:0;padding:13px 22px;border-radius:999px;font-size:17px;font-weight:700;cursor:pointer;margin-top:12px}
-.item{border-radius:14px;padding:14px;margin:10px 0;color:#000}
-.item h3{margin:0 0 6px}.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chip{background:#fff;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700}
-.small{padding:7px 13px;border:0;border-radius:999px;cursor:pointer;font-weight:700;background:#fff}
-.del{background:#fee2e2}.warn{background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:10px;font-weight:700}
-@media(max-width:600px){header h1{font-size:21px}}
-</style></head><body>
-<header><h1>BizBondhu Control Room</h1><p>Product of promosibd · সব Module এক জায়গায়</p></header>
+*{box-sizing:border-box}body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#111827;color:#fff;margin:0}
+header{background:linear-gradient(135deg,#dc2626,#7c3aed);padding:26px 16px;text-align:center}
+header img{width:72px;height:72px;object-fit:contain}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{border-radius:18px;padding:18px;color:#fff}.card h3{margin:4px 0}
+.c1{background:linear-gradient(135deg,#db2777,#f472b6)}.c2{background:linear-gradient(135deg,#dc2626,#f87171)}
+.c3{background:linear-gradient(135deg,#d97706,#fbbf24)}.c4{background:linear-gradient(135deg,#059669,#34d399)}
+.c5{background:linear-gradient(135deg,#0284c7,#38bdf8)}.c6{background:linear-gradient(135deg,#16a34a,#86efac)}
+section{background:#1f2937;border-radius:18px;padding:18px;margin-top:16px}
+section.s-signup{background:linear-gradient(135deg,#1e3a8a,#1f2937)}
+section.s-dash{background:linear-gradient(135deg,#064e3b,#1f2937)}
+section.s-topup{background:linear-gradient(135deg,#713f12,#1f2937)}
+section.s-admin{background:linear-gradient(135deg,#581c87,#1f2937)}
+button{padding:11px 16px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.alt{background:#3b82f6}button.warn{background:#ef4444}button.grey{background:#4b5563}
+input,select{padding:12px;border-radius:10px;border:0;width:100%;margin:6px 0;font-size:16px}
+label{font-size:14px;color:#d1d5db}
+#chat{background:#fff;color:#111;border-radius:14px;padding:14px;min-height:120px;max-height:320px;overflow:auto}
+.big{font-size:30px;font-weight:900}
+code,textarea{background:#0b1220;color:#a5f3fc;border-radius:10px;padding:10px;display:block;word-break:break-all;width:100%;border:0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #374151;text-align:left}
+.hidden{display:none}.msg{color:#fde68a;min-height:20px}
+@media(max-width:600px){.big{font-size:24px}header h1{font-size:24px}}
+*{color:#000!important}button{color:#fff!important}</style></head>
+<body>
+<header><img src="bizbondhu-logo.png" alt="BizBondhu"><h1>BizBondhu Master Control Room</h1>
+<p>Product of promosibd · SaaS Chatbot · ৳0.20/reply · Free trial ৳50 (7 দিন) · Minimum top-up ৳1,000</p>
+<p id="who">Login করা নেই</p>
+<button id="loginBtn" onclick="login()">Google দিয়ে Login / Signup</button>
+<button id="logoutBtn" class="grey hidden" onclick="logout()">Logout</button></header>
 <div class="wrap">
-<p class="warn">⚠️ Prototype v1 — data এই browser-এ save হয় (localStorage)। Live backend (Worker+D1) deploy হলে সব device-এ একই data থাকবে।</p>
-<div class="stats" id="stats"></div>
-<div class="tabs"><button id="tO" class="on" onclick="tab('o')">🧾 Order Book</button><button id="tL" onclick="tab('l')">🎯 Lead Card</button><button id="tT" onclick="tab('t')">🙋 Takeover Timer</button><button id="tB" onclick="tab('b')">💳 Balance</button><button id="tI" onclick="tab('i')">📦 Inventory</button><button id="tS" onclick="tab('s')">💬 Saved Replies</button><button id="tC" onclick="tab('c')">🗨️ Comments</button><button id="tF" onclick="tab('f')">🔔 Follow-ups / Broadcasts</button><button id="tP" onclick="tab('p')">🛍️ Products</button><button id="tD" onclick="tab('d')">🚚 Delivery / Offers</button><button id="tK" onclick="tab('k')">📞 Call / Tickets</button><button id="tA" onclick="tab('a')">📊 Activity / Analytics</button><button id="tG" onclick="tab('g')">🧠 Knowledge / Agent Desk</button><button id="tH" onclick="tab('h')">📱 Channels / Shop / Social</button></div>
-<div id="alerts"></div>
+<h2>আমার ব্যবসা</h2>
+<div class="grid" id="ownBiz"></div>
 
-<section id="secO">
-<div class="card"><h2>➕ নতুন Order</h2><div class="grid">
-<label>Customer নাম<input id="oName"></label><label>Phone<input id="oPhone" inputmode="tel"></label>
-<label>Product<input id="oProd"></label><label>Amount ৳<input id="oAmt" type="number"></label>
-<label>Delivery charge ৳<input id="oDel" type="number" value="0"></label><label>Advance ৳<input id="oAdv" type="number" value="0"></label>
-<label>Courier<select id="oCourier"><option>Pathao</option><option>Steadfast</option><option>RedX</option><option>Paperfly</option><option>নিজে delivery</option></select></label>
-<label>কোথা থেকে এলো<select id="oSrc"><option>Messenger</option><option>WhatsApp</option><option>Instagram</option><option>Website</option><option>Phone</option><option>অন্য</option></select></label>
-<label>Ad / Campaign<input id="oAd" placeholder="কোন ad থেকে"></label>
-<label>Status<select id="oStatus"><option>নতুন</option><option>Confirm</option><option>Packing</option><option>Courier-এ</option><option>Delivered</option><option>Cancel</option><option>Return</option></select></label>
-</div><button class="btn" onclick="addOrder()">Order save করুন</button></div>
-<div class="card"><h2>🔍 খুঁজুন</h2><input id="oSearch" placeholder="নাম / phone / product" oninput="render()"></div>
-<div id="orders"></div>
+<section class="s-signup" id="signupSec"><h2>Client Signup — SaaS</h2>
+<p>1) Google login → 2) ব্যবসার তথ্য দিয়ে signup (সাথে সাথে ৳50 free trial) → 3) Site + Page activation এখান থেকে</p>
+<label>ব্যবসার নাম *</label><input id="bizName" placeholder="যেমন: Asteen Lifestyle">
+<label>Website URL</label><input id="siteUrl" placeholder="https://yourbusiness.com">
+<label>Facebook Page link</label><input id="pageUrl" placeholder="https://facebook.com/yourpage">
+<button onclick="signup()">Signup করে Free Trial নিন (৳50)</button>
+<p class="msg" id="signupMsg"></p></section>
+
+<section class="s-dash hidden" id="dashSec"><h2>আমার Dashboard</h2>
+<p>ব্যবসা: <b id="dName"></b> · Status: <b id="dStatus"></b></p>
+<p>Balance: <span class="big" id="dBalance">৳0</span></p>
+<p id="dTrial"></p>
+<h3>Site Activation</h3>
+<p id="siteState"></p>
+<button onclick="activate('site')">Site Activate করুন</button>
+<div id="embedBox" class="hidden"><p>এই code-টা আপনার website-এর &lt;/body&gt;-এর আগে বসান:</p>
+<textarea id="embedCode" rows="3" readonly></textarea>
+<button class="alt" onclick="navigator.clipboard.writeText(embedCode.value);this.textContent='Copied ✅'">Copy code</button></div>
+<h3>Page Activation</h3>
+<p id="pageState"></p>
+<button onclick="activate('page')">Page Activation Request করুন</button>
+<p><small>Page link record হয়ে activation request যাবে। Facebook Page-এর সরাসরি connect (FB OAuth) আলাদা ধাপ — সেটা চালু হলে এখানেই connect button আসবে।</small></p>
+<h3>Ledger</h3><div id="ledger"></div>
 </section>
 
-<section id="secL" style="display:none">
-<div class="card"><h2>➕ নতুন Lead</h2><div class="grid">
-<label>নাম<input id="lName"></label><label>Phone<input id="lPhone" inputmode="tel"></label>
-<label>Stage<select id="lStage"><option>নতুন</option><option>কথা হয়েছে</option><option>আগ্রহী</option><option>Order করবে</option><option>Order করেছে</option><option>হারিয়ে গেছে</option></select></label>
-<label>Value ৳<input id="lVal" type="number"></label>
-<label>Priority<select id="lPri"><option>সাধারণ</option><option>জরুরি 🔥</option><option>কম</option></select></label>
-<label>Follow-up তারিখ<input id="lDate" type="date"></label>
-</div><label>Note / ইতিহাস<textarea id="lNote" rows="2"></textarea></label>
-<button class="btn" onclick="addLead()">Lead save করুন</button></div>
-<div id="leads"></div>
-</section>
+<section class="s-topup hidden" id="topupSec"><h2>Top-up / Payment</h2>
+<p>bKash / Nagad / Bank-এ payment করে TrxID দিন। Verify হলে balance যোগ হবে। Minimum ৳1,000।</p>
+<label>Amount (৳)</label><input id="tpAmount" type="number" min="1000" value="1000">
+<label>Method</label><select id="tpMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="bank">Bank</option></select>
+<label>TrxID</label><input id="tpTrxid" placeholder="Payment-এর TrxID">
+<button onclick="topup()">Top-up Submit করুন</button>
+<p class="msg" id="topupMsg"></p><div id="myTopups"></div></section>
 
-<section id="secT" style="display:none">
-<div class="card"><h2>🙋 Human Takeover — AI থামিয়ে নিজে উত্তর দিন</h2>
-<p>সময় শেষ হলে chat নিজে নিজে AI-এর কাছে ফিরে যাবে (auto-revert)।</p><div class="grid">
-<label>Customer নাম<input id="tkName"></label><label>Phone / ID<input id="tkPhone"></label>
-<label>Channel<select id="tkChan"><option>Messenger</option><option>WhatsApp</option><option>Instagram</option><option>Website</option></select></label>
-<label>কতক্ষণ?<select id="tkDur"><option value="60">1 ঘণ্টা</option><option value="240">4 ঘণ্টা</option><option value="0">আমি ফেরত না দেওয়া পর্যন্ত</option></select></label>
-</div><button class="btn" onclick="addTakeover()">Takeover শুরু করুন</button></div>
-<div id="takeovers"></div></section>
+<section><h2>Chat Test (প্রতি reply ৳0.20 কাটবে)</h2>
+<div id="chat"><p><b>BizBondhu:</b> আসসালামু আলাইকুম! Login + signup করে message পাঠান, balance থেকে ৳0.20 কাটবে।</p></div>
+<input id="msg" placeholder="Message লিখুন" onkeydown="if(event.key==='Enter')send()">
+<button onclick="send()">পাঠান</button><p class="msg" id="chatMsg"></p></section>
 
-<section id="secB" style="display:none">
-<div class="card"><h2>💳 Balance — প্রতি AI reply ৳0.20</h2><div id="balBox"></div><div class="grid">
-<label>Top-up ৳<input id="topAmt" type="number" placeholder="1000"></label>
-<label>Low-balance alert ৳-এর নিচে<input id="balTh" type="number" value="100"></label>
-</div><div class="row"><button class="btn" onclick="topup()">Top-up করুন</button>
-<button class="btn" style="background:#2563eb" onclick="simulateReply()">Test: 1টা AI reply (৳0.20 কাটবে)</button>
-<button class="btn" style="background:#f97316" onclick="saveThreshold()">Alert সেট করুন</button></div>
-<p>Balance 0 হলে AI নিজে বন্ধ হয়ে যাবে (auto-stop), customer-কে ভুল উত্তর যাবে না।</p></div>
-<div class="card"><h2>🧾 Ledger</h2><div id="ledger"></div></div></section>
-
-<section id="secI" style="display:none">
-<div class="card"><h2>➕ Product / Stock</h2><div class="grid">
-<label>Product নাম<input id="iName"></label><label>SKU / Code<input id="iSku"></label>
-<label>Stock (পিস)<input id="iStock" type="number" value="0"></label>
-<label>কেনা দাম ৳<input id="iCost" type="number"></label><label>বিক্রি দাম ৳<input id="iPrice" type="number"></label>
-<label>Supplier<input id="iSup"></label><label>Low-stock alert (পিস)<input id="iLow" type="number" value="5"></label>
-</div><button class="btn" onclick="addStock()">Product save করুন</button></div>
-<div class="card"><h2>🛒 Purchase — মাল কিনলাম</h2><div class="grid">
-<label>Product<select id="pProd"></select></label><label>পরিমাণ (পিস)<input id="pQty" type="number"></label>
-<label>মোট খরচ ৳<input id="pCost" type="number"></label><label>Supplier<input id="pSup"></label>
-</div><button class="btn" onclick="addPurchase()">Purchase save — stock বাড়বে</button></div>
-<div id="stockList"></div><div class="card"><h2>🛒 Purchase ইতিহাস</h2><div id="purchases"></div></div></section>
-<section id="secS" style="display:none">
-<div class="card"><h2>💬 Saved Replies — তৈরি উত্তর</h2><div class="grid">
-<label>Title<input id="srTitle" placeholder="দাম জিজ্ঞেস করলে"></label>
-<label>Keyword (কমা দিয়ে)<input id="srKeys" placeholder="দাম, price, কত"></label></div>
-<label>উত্তর<textarea id="srText" rows="3" placeholder="আসসালামু আলাইকুম! দাম জানতে inbox করুন..."></textarea></label>
-<button class="btn" onclick="addSaved()">Saved Reply save করুন</button></div>
-<div class="card"><h2>🤖 Auto — পুরনো chat থেকে নিজে শিখুক</h2>
-<p>পুরনো chat-এর লাইনগুলো paste করুন (এক লাইনে একটা উত্তর)। যেটা বারবার এসেছে, সেটা suggestion হবে — approve করলেই Saved Reply।</p>
-<textarea id="srScan" rows="5" placeholder="দাম ৫৫০ টাকা&#10;Delivery charge ঢাকায় ৬০ টাকা&#10;দাম ৫৫০ টাকা"></textarea>
-<button class="btn" style="background:#2563eb" onclick="scanSaved()">Scan করে suggestion আনুন</button>
-<div id="srSuggest"></div></div>
-<div id="savedList"></div></section>
-
-<section id="secC" style="display:none">
-<div class="card"><h2>🗨️ নতুন Comment (test / manual)</h2><div class="grid">
-<label>নাম<input id="cmName"></label><label>Post / Product<input id="cmPost"></label>
-<label>Channel<select id="cmChan"><option>Facebook</option><option>Instagram</option></select></label></div>
-<label>Comment<textarea id="cmText" rows="2" placeholder="দাম কত?"></textarea></label>
-<button class="btn" onclick="addComment()">Comment যোগ করুন</button>
-<p>Live হলে Facebook/Instagram থেকে নিজে আসবে। AI Saved Reply মিলিয়ে উত্তর সাজেস্ট করবে, দাম/inbox-এ নেবে।</p></div>
-<div id="comments"></div></section>
-
-<section id="secF" style="display:none">
-<div class="card"><h2>🔔 Follow-up — কাকে আবার মনে করাবো</h2><div class="grid">
-<label>নাম<input id="fuName"></label><label>Phone<input id="fuPhone" inputmode="tel"></label>
-<label>কবে<input id="fuDate" type="date"></label>
-<label>কারণ<select id="fuWhy"><option>Order করেনি</option><option>Payment বাকি</option><option>Delivery খোঁজ</option><option>Review চাই</option><option>অন্য</option></select></label></div>
-<label>Message<textarea id="fuMsg" rows="2"></textarea></label>
-<button class="btn" onclick="addFollow()">Follow-up সেট করুন</button></div>
-<div id="followList"></div>
-<div class="card"><h2>📣 Broadcast — সবার কাছে এক message</h2><div class="grid">
-<label>Title<input id="bcTitle" placeholder="ঈদ অফার"></label>
-<label>কাদের কাছে<select id="bcAud"><option value="all">সব Lead</option><option value="hot">আগ্রহী / Order করবে</option><option value="order">Order করেছে</option><option value="new">নতুন Lead</option></select></label>
-<label>কবে পাঠাবো<input id="bcDate" type="datetime-local"></label></div>
-<label>Message<textarea id="bcMsg" rows="3"></textarea></label>
-<button class="btn" style="background:#db2777" onclick="addBroadcast()">Broadcast তৈরি করুন</button>
-<p>⚠️ Prototype: এখানে queue হবে, আসল পাঠানো live backend + channel connect-এর পর। Spam নিয়ম: শুধু যারা আগে message করেছে, 24-hour window মেনে।</p></div>
-<div id="broadcastList"></div></section>
-
-<section id="secP" style="display:none">
-<div class="card"><h2>🛍️ Products / Catalogue</h2><div class="grid">
-<label>নাম / Heading<input id="prName"></label><label>Code<input id="prCode"></label>
-<label>Category<input id="prCat"></label><label>দাম ৳<input id="prPrice" type="number"></label>
-<label>Size<input id="prSize" placeholder="M, L, XL"></label><label>Colour<input id="prColour"></label>
-<label>ছবির link<input id="prImg" placeholder="https://..."></label>
-<label>Search tag (কমা)<input id="prTags" placeholder="shirt, শার্ট, eid"></label></div>
-<label>Description<textarea id="prDesc" rows="3"></textarea></label>
-<div class="row"><button class="btn" style="background:#7c3aed" onclick="aiDesc()">🤖 AI দিয়ে description লিখুন</button>
-<button class="btn" onclick="addProduct()">Product save করুন</button></div>
-<p>Prototype: AI button এখন template দিয়ে লেখে। Live backend-এ আসল AI model লিখবে, save না করা পর্যন্ত কিছু বদলাবে না, Undo থাকবে।</p></div>
-<div id="productList"></div></section>
-
-<section id="secD" style="display:none">
-<div class="card"><h2>🚚 Delivery — এলাকা অনুযায়ী charge</h2><div class="grid">
-<label>এলাকা / Zone<input id="zName" placeholder="ঢাকার ভিতরে"></label>
-<label>Charge ৳<input id="zCharge" type="number"></label><label>কত দিন<input id="zDays" placeholder="1-2 দিন"></label></div>
-<button class="btn" onclick="addZone()">Zone save করুন</button>
-<div class="grid" style="margin-top:12px"><label>Charge হিসাব: এলাকা<select id="zPick"></select></label>
-<label>Order টাকা ৳<input id="zAmt" type="number" oninput="render()"></label></div><div id="zoneCalc"></div></div>
-<div id="zoneList"></div>
-<div class="card"><h2>🎁 Offers</h2><div class="grid">
-<label>Offer নাম<input id="ofName" placeholder="ঈদ অফার"></label>
-<label>ছাড় %<input id="ofPct" type="number"></label><label>কমপক্ষে order ৳<input id="ofMin" type="number"></label>
-<label>শেষ তারিখ<input id="ofEnd" type="date"></label></div>
-<button class="btn" style="background:#db2777" onclick="addOffer()">Offer চালু করুন</button></div>
-<div id="offerList"></div></section>
-
-<section id="secK" style="display:none">
-<div class="card"><h2>📞 Call Desk — কাকে call করতে হবে</h2><div class="grid">
-<label>নাম<input id="caName"></label><label>Phone<input id="caPhone" inputmode="tel"></label>
-<label>কারণ<select id="caWhy"><option>Order confirm</option><option>Payment</option><option>Delivery</option><option>অভিযোগ</option><option>অন্য</option></select></label>
-<label>কবে<input id="caDate" type="date"></label></div>
-<button class="btn" onclick="addCall()">Call list-এ যোগ করুন</button></div><div id="callList"></div>
-<div class="card"><h2>🎫 Tickets — সমস্যা / কাজ</h2><div class="grid">
-<label>বিষয়<input id="tiTitle"></label><label>Customer<input id="tiName"></label>
-<label>Department<select id="tiDept"><option>Sales</option><option>Delivery</option><option>Payment</option><option>Support</option></select></label>
-<label>Priority<select id="tiPri"><option>সাধারণ</option><option>জরুরি 🔥</option><option>কম</option></select></label></div>
-<label>বিস্তারিত<textarea id="tiNote" rows="2"></textarea></label>
-<button class="btn" style="background:#f97316" onclick="addTicket()">Ticket খুলুন</button></div><div id="ticketList"></div></section>
-
-<section id="secA" style="display:none">
-<div class="card"><h2>📊 Analytics — এক নজরে</h2><div id="analytics"></div></div>
-<div class="card"><h2>🕘 Activity Log — কে কী করলো</h2><div id="activityList"></div></div></section>
-
-<section id="secG" style="display:none">
-<div class="card"><h2>🧠 Knowledge — AI যা জানবে</h2><div class="grid">
-<label>বিষয়<input id="knTitle" placeholder="Delivery charge"></label>
-<label>Keyword<input id="knKeys" placeholder="delivery, charge, ডেলিভারি"></label></div>
-<label>সঠিক তথ্য<textarea id="knText" rows="3" placeholder="ঢাকায় ৬০ টাকা, ঢাকার বাইরে ১২০ টাকা"></textarea></label>
-<button class="btn" onclick="addKnowledge()">Knowledge save করুন</button>
-<p>শুধু নিজের ব্যবসার তথ্য। AI এর বাইরে বানিয়ে বলবে না (Knowledge Gate)।</p></div><div id="knowledgeList"></div>
-<div class="card"><h2>🤖 Agent Desk — নিজের ভাষায় শেখান, test করুন</h2>
-<label>নিয়ম শেখান<textarea id="agRule" rows="2" placeholder="দাম জিজ্ঞেস করলে আগে size জিজ্ঞেস করবে"></textarea></label>
-<button class="btn" style="background:#7c3aed" onclick="addRule()">শেখান (Publish বাকি থাকবে)</button>
-<div id="ruleList"></div>
-<label style="margin-top:12px;display:block">🧪 Test: customer-এর মতো প্রশ্ন লিখুন<input id="agTest" placeholder="delivery charge কত?"></label>
-<button class="btn" style="background:#2563eb" onclick="testAgent()">Test করুন</button><div id="agAnswer"></div></div></section>
-
-<section id="secH" style="display:none">
-<div class="card"><h2>📱 Channels — কোথায় AI উত্তর দেবে</h2><div id="channelList"></div>
-<p>Live connect (Facebook/Instagram/WhatsApp/Website) backend sitting-এ হবে। WhatsApp-এ opt-in + ban-risk declaration লাগবে।</p></div>
-<div class="card"><h2>🏪 Shop Website</h2><div class="grid">
-<label>Shop নাম<input id="shName"></label><label>রঙ<input id="shColour" type="color" value="#7c3aed"></label>
-<label>Phone / WhatsApp<input id="shPhone"></label><label>ঠিকানা<input id="shAddr"></label></div>
-<button class="btn" onclick="saveShop()">Shop save করুন</button><div id="shopPreview"></div></div>
-<div class="card"><h2>🗓️ Social Desk — Post calendar</h2><div class="grid">
-<label>Post-এর বিষয়<input id="soTitle"></label>
-<label>কোথায়<select id="soWhere"><option>Facebook</option><option>Instagram</option><option>দুটোই</option></select></label>
-<label>কবে<input id="soWhen" type="datetime-local"></label></div>
-<label>Caption<textarea id="soCap" rows="3"></textarea></label>
-<button class="btn" style="background:#db2777" onclick="addSocial()">Calendar-এ রাখুন (approve লাগবে)</button></div>
-<div id="socialList"></div></section>
+<section class="s-admin hidden" id="adminSec"><h2>Owner Master Control (Sumon/Nil only)</h2>
+<button class="alt" onclick="loadAdmin()">Refresh</button>
+<h3>Pending Top-ups</h3><div id="pendingTopups"></div>
+<h3>সব Client</h3><div id="allClients"></div></section>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-const COLORS=['#dbeafe','#dcfce7','#ffedd5','#fce7f3','#cffafe','#ede9fe','#fef9c3'];
-let orders=JSON.parse(localStorage.getItem('bb_orders')||'[]'),leads=JSON.parse(localStorage.getItem('bb_leads')||'[]');
-let takeovers=JSON.parse(localStorage.getItem('bb_takeovers')||'[]');
-let balance=JSON.parse(localStorage.getItem('bb_balance')||'{"paisa":0,"thresholdPaisa":10000,"ledger":[]}');
-let stock=JSON.parse(localStorage.getItem('bb_stock')||'[]'),purchases=JSON.parse(localStorage.getItem('bb_purchases')||'[]');
-let saved=JSON.parse(localStorage.getItem('bb_saved')||'[]'),comments=JSON.parse(localStorage.getItem('bb_comments')||'[]');
-let followups=JSON.parse(localStorage.getItem('bb_followups')||'[]'),broadcasts=JSON.parse(localStorage.getItem('bb_broadcasts')||'[]');
-let suggestions=[];
-const REPLY_PAISA=20; // ৳0.20 per AI reply
-const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function save(){localStorage.setItem('bb_orders',JSON.stringify(orders));localStorage.setItem('bb_leads',JSON.stringify(leads));
-localStorage.setItem('bb_takeovers',JSON.stringify(takeovers));localStorage.setItem('bb_balance',JSON.stringify(balance));
-localStorage.setItem('bb_stock',JSON.stringify(stock));localStorage.setItem('bb_purchases',JSON.stringify(purchases));
-localStorage.setItem('bb_saved',JSON.stringify(saved));localStorage.setItem('bb_comments',JSON.stringify(comments));
-localStorage.setItem('bb_followups',JSON.stringify(followups));localStorage.setItem('bb_broadcasts',JSON.stringify(broadcasts));render()}
-function aiOn(){return balance.paisa>=REPLY_PAISA}
-function checkRevert(){let changed=false;takeovers.forEach(t=>{if(t.mode=='human'&&t.expiresAt&&Date.now()>=t.expiresAt){t.mode='ai';t.hist.push(new Date().toLocaleString('bn-BD')+' সময় শেষ — AI-এর কাছে ফিরলো (auto-revert)');changed=true}});if(changed)save();return changed}
-function addTakeover(){if(!$('tkName').value)return alert('Customer নাম দিন');let mins=+$('tkDur').value;
- takeovers.unshift({id:Date.now(),name:$('tkName').value,phone:$('tkPhone').value,chan:$('tkChan').value,mode:'human',expiresAt:mins?Date.now()+mins*60000:null,hist:[new Date().toLocaleString('bn-BD')+' human takeover '+(mins?mins/60+' ঘণ্টা':'ফেরত না দেওয়া পর্যন্ত')]});save()}
-function handBack(id){let t=takeovers.find(x=>x.id==id);t.mode='ai';t.expiresAt=null;t.hist.push(new Date().toLocaleString('bn-BD')+' নিজে AI-কে ফেরত দিলেন');save()}
-function retake(id,mins){let t=takeovers.find(x=>x.id==id);t.mode='human';t.expiresAt=mins?Date.now()+mins*60000:null;t.hist.push(new Date().toLocaleString('bn-BD')+' আবার takeover');save()}
-function delT(id){if(confirm('মুছবেন?')){takeovers=takeovers.filter(t=>t.id!=id);save()}}
-function topup(){let a=+$('topAmt').value||0;if(a<=0)return alert('Top-up টাকা দিন');balance.paisa+=Math.round(a*100);
- balance.ledger.unshift({at:new Date().toLocaleString('bn-BD'),what:'Top-up',paisa:Math.round(a*100),bal:balance.paisa});save()}
-function saveThreshold(){balance.thresholdPaisa=Math.round((+$('balTh').value||0)*100);save()}
-function chargeReply(){if(!aiOn())return false;balance.paisa-=REPLY_PAISA;
- balance.ledger.unshift({at:new Date().toLocaleString('bn-BD'),what:'AI reply',paisa:-REPLY_PAISA,bal:balance.paisa});return true}
-function simulateReply(){if(!chargeReply()){alert('Balance শেষ — AI বন্ধ (auto-stop)');render();return}save()}
-function addStock(){if(!$('iName').value)return alert('Product নাম দিন');
- stock.unshift({id:Date.now(),name:$('iName').value,sku:$('iSku').value,qty:+$('iStock').value||0,cost:+$('iCost').value||0,price:+$('iPrice').value||0,sup:$('iSup').value,low:+$('iLow').value||5});save()}
-function adjStock(id,d){let i=stock.find(x=>x.id==id);i.qty=Math.max(0,i.qty+d);save()}
-function delStock(id){if(confirm('Product মুছবেন?')){stock=stock.filter(x=>x.id!=id);save()}}
-function addPurchase(){let i=stock.find(x=>x.id==$('pProd').value),q=+$('pQty').value||0;if(!i||q<=0)return alert('Product আর পরিমাণ দিন');
- i.qty+=q;if($('pSup').value)i.sup=$('pSup').value;
- purchases.unshift({id:Date.now(),name:i.name,qty:q,cost:+$('pCost').value||0,sup:$('pSup').value||i.sup,at:new Date().toLocaleString('bn-BD')});save()}
-setInterval(()=>{if(!checkRevert()&&takeovers.some(t=>t.mode=='human'&&t.expiresAt))render()},30000);
-
-function addSaved(){if(!$('srTitle').value||!$('srText').value)return alert('Title আর উত্তর দিন');
- saved.unshift({id:Date.now(),title:$('srTitle').value,keys:$('srKeys').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),text:$('srText').value,used:0,auto:false});save()}
-function scanSaved(){let lines=$('srScan').value.split('\n').map(x=>x.trim()).filter(x=>x.length>3),cnt={};
- lines.forEach(l=>cnt[l]=(cnt[l]||0)+1);
- suggestions=Object.entries(cnt).filter(([t,c])=>c>=2&&!saved.some(s=>s.text==t)).sort((a,b)=>b[1]-a[1]).map(([text,c])=>({text,count:c}));
- render()}
-function approveSuggest(i){let g=suggestions[i];saved.unshift({id:Date.now(),title:'Auto: '+g.text.slice(0,30),keys:[],text:g.text,used:0,auto:true});suggestions.splice(i,1);save()}
-function delSaved(id){if(confirm('মুছবেন?')){saved=saved.filter(x=>x.id!=id);save()}}
-function matchSaved(text){let t=(text||'').toLowerCase();return saved.find(s=>s.keys.some(k=>k&&t.includes(k)))}
-function addComment(){if(!$('cmName').value||!$('cmText').value)return alert('নাম আর comment দিন');
- let m=matchSaved($('cmText').value);
- comments.unshift({id:Date.now(),name:$('cmName').value,post:$('cmPost').value,chan:$('cmChan').value,text:$('cmText').value,
- status:'উত্তর বাকি',suggest:m?m.text:'',savedId:m?m.id:null,reply:'',at:new Date().toLocaleString('bn-BD')});save()}
-function replyComment(id){let c=comments.find(x=>x.id==id),v=$('cmReply'+id).value;if(!v)return alert('উত্তর লিখুন');
- c.reply=v;c.status='উত্তর দেওয়া';let s=saved.find(x=>x.id==c.savedId);if(s)s.used++;save()}
-function setComment(id,st){comments.find(x=>x.id==id).status=st;save()}
-function delComment(id){if(confirm('Comment মুছবেন?')){comments=comments.filter(x=>x.id!=id);save()}}
-function addFollow(){if(!$('fuName').value)return alert('নাম দিন');
- followups.unshift({id:Date.now(),name:$('fuName').value,phone:$('fuPhone').value,date:$('fuDate').value||new Date().toISOString().slice(0,10),why:$('fuWhy').value,msg:$('fuMsg').value,status:'বাকি'});save()}
-function followDone(id){let f=followups.find(x=>x.id==id);f.status='হয়ে গেছে';save()}
-function followSnooze(id,d){let f=followups.find(x=>x.id==id),dt=new Date();dt.setDate(dt.getDate()+d);f.date=dt.toISOString().slice(0,10);f.status='বাকি';save()}
-function delFollow(id){if(confirm('মুছবেন?')){followups=followups.filter(x=>x.id!=id);save()}}
-function audienceCount(a){if(a=='hot')return leads.filter(l=>['আগ্রহী','Order করবে'].includes(l.stage)).length;
- if(a=='order')return leads.filter(l=>l.stage=='Order করেছে').length;
- if(a=='new')return leads.filter(l=>l.stage=='নতুন').length;return leads.length}
-function addBroadcast(){if(!$('bcTitle').value||!$('bcMsg').value)return alert('Title আর message দিন');
- broadcasts.unshift({id:Date.now(),title:$('bcTitle').value,aud:$('bcAud').value,msg:$('bcMsg').value,when:$('bcDate').value,
- count:audienceCount($('bcAud').value),status:$('bcDate').value?'Schedule করা':'Queue-তে'});save()}
-function delBroadcast(id){if(confirm('মুছবেন?')){broadcasts=broadcasts.filter(x=>x.id!=id);save()}}
-
-
-let products=JSON.parse(localStorage.getItem('bb_products')||'[]'),zones=JSON.parse(localStorage.getItem('bb_zones')||'[{"id":1,"name":"ঢাকার ভিতরে","charge":60,"days":"1-2 দিন"},{"id":2,"name":"ঢাকার বাইরে","charge":120,"days":"3-5 দিন"}]');
-let offers=JSON.parse(localStorage.getItem('bb_offers')||'[]'),calls=JSON.parse(localStorage.getItem('bb_calls')||'[]');
-let tickets=JSON.parse(localStorage.getItem('bb_tickets')||'[]'),activity=JSON.parse(localStorage.getItem('bb_activity')||'[]');
-let knowledge=JSON.parse(localStorage.getItem('bb_knowledge')||'[]'),rules=JSON.parse(localStorage.getItem('bb_rules')||'[]');
-let channels=JSON.parse(localStorage.getItem('bb_channels')||'[{"name":"Messenger","on":true},{"name":"Instagram","on":false},{"name":"WhatsApp","on":false},{"name":"Website Chat","on":true},{"name":"Facebook Comments","on":true}]');
-let shop=JSON.parse(localStorage.getItem('bb_shop')||'{"name":"","colour":"#7c3aed","phone":"","addr":""}');
-let social=JSON.parse(localStorage.getItem('bb_social')||'[]');
-function logAct(what){activity.unshift({at:new Date().toLocaleString('bn-BD'),what});activity=activity.slice(0,200)}
-function save2(){[['bb_products',products],['bb_zones',zones],['bb_offers',offers],['bb_calls',calls],['bb_tickets',tickets],['bb_activity',activity],['bb_knowledge',knowledge],['bb_rules',rules],['bb_channels',channels],['bb_shop',shop],['bb_social',social]].forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));render()}
-function aiDesc(){if(!$('prName').value)return alert('আগে product-এর নাম দিন');
- $('prDesc').value=`${$('prName').value} — ${$('prCat').value||'সেরা মানের পণ্য'}। ${$('prColour').value?'রঙ: '+$('prColour').value+'। ':''}${$('prSize').value?'Size: '+$('prSize').value+'। ':''}দাম মাত্র ৳${$('prPrice').value||''}। সারা দেশে cash on delivery। অর্ডার করতে inbox করুন বা call করুন।`;
- logAct('AI description লেখা: '+$('prName').value);save2()}
-function addProduct(){if(!$('prName').value)return alert('নাম দিন');
- products.unshift({id:Date.now(),name:$('prName').value,code:$('prCode').value,cat:$('prCat').value,price:+$('prPrice').value||0,size:$('prSize').value,colour:$('prColour').value,img:$('prImg').value,tags:$('prTags').value,desc:$('prDesc').value,ready:!!$('prImg').value});
- logAct('Product যোগ: '+$('prName').value);save2()}
-function delProduct(id){if(confirm('মুছবেন?')){products=products.filter(x=>x.id!=id);save2()}}
-function addZone(){if(!$('zName').value)return alert('এলাকার নাম দিন');
- zones.push({id:Date.now(),name:$('zName').value,charge:+$('zCharge').value||0,days:$('zDays').value});logAct('Delivery zone: '+$('zName').value);save2()}
-function delZone(id){zones=zones.filter(x=>x.id!=id);save2()}
-function addOffer(){if(!$('ofName').value)return alert('Offer-এর নাম দিন');
- offers.unshift({id:Date.now(),name:$('ofName').value,pct:+$('ofPct').value||0,min:+$('ofMin').value||0,end:$('ofEnd').value,on:true});logAct('Offer চালু: '+$('ofName').value);save2()}
-function toggleOffer(id){let o=offers.find(x=>x.id==id);o.on=!o.on;save2()}
-function delOffer(id){offers=offers.filter(x=>x.id!=id);save2()}
-function addCall(){if(!$('caName').value)return alert('নাম দিন');
- calls.unshift({id:Date.now(),name:$('caName').value,phone:$('caPhone').value,why:$('caWhy').value,date:$('caDate').value||new Date().toISOString().slice(0,10),status:'বাকি'});save2()}
-function setCall(id,st){calls.find(x=>x.id==id).status=st;logAct('Call '+st);save2()}
-function delCall(id){calls=calls.filter(x=>x.id!=id);save2()}
-function addTicket(){if(!$('tiTitle').value)return alert('বিষয় দিন');
- tickets.unshift({id:Date.now(),title:$('tiTitle').value,name:$('tiName').value,dept:$('tiDept').value,pri:$('tiPri').value,note:$('tiNote').value,status:'খোলা'});logAct('Ticket: '+$('tiTitle').value);save2()}
-function setTicket(id,st){tickets.find(x=>x.id==id).status=st;save2()}
-function delTicket(id){tickets=tickets.filter(x=>x.id!=id);save2()}
-function addKnowledge(){if(!$('knTitle').value||!$('knText').value)return alert('বিষয় আর তথ্য দিন');
- knowledge.unshift({id:Date.now(),title:$('knTitle').value,keys:$('knKeys').value.toLowerCase(),text:$('knText').value});logAct('Knowledge: '+$('knTitle').value);save2()}
-function delKnowledge(id){knowledge=knowledge.filter(x=>x.id!=id);save2()}
-function addRule(){if(!$('agRule').value)return alert('নিয়ম লিখুন');
- rules.unshift({id:Date.now(),text:$('agRule').value,published:false});logAct('Agent Desk নিয়ম শেখানো (unpublished)');save2()}
-function publishRule(id){rules.find(x=>x.id==id).published=true;logAct('Agent Desk publish');save2()}
-function delRule(id){rules=rules.filter(x=>x.id!=id);save2()}
-function testAgent(){let q=$('agTest').value.toLowerCase();if(!q)return;
- let k=knowledge.find(x=>x.keys.split(',').map(y=>y.trim()).filter(Boolean).some(y=>q.includes(y)));
- let m=matchSaved(q);
- $('agAnswer').innerHTML='<div class="item" style="background:#dcfce7"><b>🤖 AI উত্তর (test):</b><br>'+esc(k?k.text:m?m.text:'দুঃখিত, এই তথ্য আমার Knowledge-এ নেই — মানুষের কাছে পাঠাচ্ছি (Knowledge Gate)।')+'</div>'}
-function toggleChannel(i){channels[i].on=!channels[i].on;logAct('Channel '+channels[i].name+' '+(channels[i].on?'চালু':'বন্ধ'));save2()}
-function saveShop(){shop={name:$('shName').value,colour:$('shColour').value,phone:$('shPhone').value,addr:$('shAddr').value};logAct('Shop Website save');save2()}
-function addSocial(){if(!$('soTitle').value)return alert('বিষয় দিন');
- social.unshift({id:Date.now(),title:$('soTitle').value,where:$('soWhere').value,when:$('soWhen').value,cap:$('soCap').value,status:'Approve বাকি'});logAct('Social post calendar: '+$('soTitle').value);save2()}
-function setSocial(id,st){social.find(x=>x.id==id).status=st;save2()}
-function delSocial(id){social=social.filter(x=>x.id!=id);save2()}
-
-function tab(t){['O','L','T','B','I','S','C','F','P','D','K','A','G','H'].forEach(k=>{$('sec'+k).style.display=t==k.toLowerCase()?'':'none';$('t'+k).className=t==k.toLowerCase()?'on':''});render()}
-function addOrder(){if(!$('oName').value||!$('oPhone').value)return alert('নাম আর phone দিন');
- orders.unshift({id:Date.now(),name:$('oName').value,phone:$('oPhone').value,prod:$('oProd').value,amt:+$('oAmt').value||0,del:+$('oDel').value||0,adv:+$('oAdv').value||0,courier:$('oCourier').value,src:$('oSrc').value,ad:$('oAd').value,status:$('oStatus').value,at:new Date().toISOString()});save()}
-function addLead(){if(!$('lName').value||!$('lPhone').value)return alert('নাম আর phone দিন');
- leads.unshift({id:Date.now(),name:$('lName').value,phone:$('lPhone').value,stage:$('lStage').value,val:+$('lVal').value||0,pri:$('lPri').value,date:$('lDate').value,note:$('lNote').value,hist:[new Date().toLocaleString('bn-BD')+' lead তৈরি']});save()}
-function setStatus(id,v){orders.find(o=>o.id==id).status=v;save()}
-function follow(id,days){let l=leads.find(x=>x.id==id),d=new Date();d.setDate(d.getDate()+days);l.date=d.toISOString().slice(0,10);l.hist.push(new Date().toLocaleString('bn-BD')+' follow-up +'+days+' দিন');save()}
-function delO(id){if(confirm('Order মুছবেন?')){orders=orders.filter(o=>o.id!=id);save()}}
-function delL(id){if(confirm('Lead মুছবেন?')){leads=leads.filter(l=>l.id!=id);save()}}
-function render(){
- const cod=orders.filter(o=>!['Delivered','Cancel','Return'].includes(o.status)).reduce((s,o)=>s+o.amt+o.del-o.adv,0);
- const today=new Date().toISOString().slice(0,10),due=leads.filter(l=>l.date&&l.date<=today).length;
- $('stats').innerHTML=`<div class="stat s1"><b>${orders.length}</b>মোট Order</div><div class="stat s2"><b>৳${cod}</b>COD বাকি</div><div class="stat s3"><b>${orders.filter(o=>o.status=='নতুন').length}</b>নতুন Order</div><div class="stat s4"><b>${leads.length}</b>মোট Lead</div><div class="stat s5"><b>${due}</b>আজ follow-up</div>`;
- const q=($('oSearch').value||'').toLowerCase();
- $('orders').innerHTML=orders.filter(o=>!q||(o.name+o.phone+o.prod).toLowerCase().includes(q)).map((o,i)=>`
- <div class="item" style="background:${COLORS[i%7]}"><h3>${esc(o.name)} · ${esc(o.phone)}</h3>
- ${esc(o.prod)} — ৳${o.amt}+delivery ৳${o.del}-advance ৳${o.adv}=<b>COD ৳${o.amt+o.del-o.adv}</b>
- <div class="row"><span class="chip">${esc(o.status)}</span><span class="chip">${esc(o.courier)}</span><span class="chip">${esc(o.src)}</span>${o.ad?`<span class="chip">Ad: ${esc(o.ad)}</span>`:''}</div>
- <div class="row"><select onchange="setStatus(${o.id},this.value)" style="width:auto">${['নতুন','Confirm','Packing','Courier-এ','Delivered','Cancel','Return'].map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select>
- <a class="small" href="tel:${esc(o.phone)}">📞 Call</a><a class="small" href="https://wa.me/88${esc(o.phone).replace(/\D/g,'')}" target="_blank">WhatsApp</a>
- <button class="small del" onclick="delO(${o.id})">মুছুন</button></div></div>`).join('')||'<div class="card">কোনো order নেই</div>';
- // alerts + new modules
- const lowBal=balance.paisa<=balance.thresholdPaisa,lowStock=stock.filter(i=>i.qty<=i.low);
- $('alerts').innerHTML=(!aiOn()?'<p class="warn">⛔ Balance শেষ — AI বন্ধ (auto-stop)। Top-up করলে আবার চালু হবে।</p>':lowBal?'<p class="warn">⚠️ Low balance: ৳'+(balance.paisa/100).toFixed(2)+' — top-up করুন।</p>':'')
-  +(lowStock.length?'<p class="warn">📦 Low stock: '+lowStock.map(i=>esc(i.name)+' ('+i.qty+')').join(', ')+'</p>':'');
- $('takeovers').innerHTML=takeovers.map((t,i)=>{let left=t.expiresAt?Math.max(0,Math.round((t.expiresAt-Date.now())/60000)):null;
-  return `<div class="item" style="background:${COLORS[(i+1)%7]}"><h3>${esc(t.name)} · ${esc(t.phone)}</h3>
-  <div class="row"><span class="chip">${esc(t.chan)}</span><span class="chip">${t.mode=='human'?'🙋 Human উত্তর দিচ্ছে':'🤖 AI উত্তর দিচ্ছে'}</span>
-  ${t.mode=='human'?`<span class="chip">${left===null?'ফেরত না দেওয়া পর্যন্ত':'আর '+left+' মিনিট'}</span>`:''}</div>
-  <div class="row">${t.mode=='human'?`<button class="small" onclick="handBack(${t.id})">AI-কে ফেরত দিন</button>`:`<button class="small" onclick="retake(${t.id},60)">Takeover 1 ঘণ্টা</button><button class="small" onclick="retake(${t.id},240)">4 ঘণ্টা</button><button class="small" onclick="retake(${t.id},0)">ফেরত না দেওয়া পর্যন্ত</button>`}
-  <button class="small del" onclick="delT(${t.id})">মুছুন</button></div><small>${t.hist.map(esc).join('<br>')}</small></div>`}).join('')||'<div class="card">কোনো takeover নেই — সব chat AI-এর কাছে</div>';
- $('balBox').innerHTML=`<div class="stats"><div class="stat s2"><b>৳${(balance.paisa/100).toFixed(2)}</b>Balance</div>
- <div class="stat ${aiOn()?'s1':'s4'}"><b>${aiOn()?'চালু 🤖':'বন্ধ ⛔'}</b>AI auto-reply</div>
- <div class="stat s3"><b>${Math.floor(balance.paisa/REPLY_PAISA)}</b>আর reply হবে</div></div>`;
- $('ledger').innerHTML=balance.ledger.slice(0,30).map(e=>`<div class="row"><span class="chip">${esc(e.at)}</span><span class="chip">${esc(e.what)}</span><span class="chip">${e.paisa>0?'+':'−'}৳${Math.abs(e.paisa/100).toFixed(2)}</span><span class="chip">Balance ৳${(e.bal/100).toFixed(2)}</span></div>`).join('')||'Ledger খালি';
- $('pProd').innerHTML=stock.map(i=>`<option value="${i.id}">${esc(i.name)} (stock ${i.qty})</option>`).join('');
- $('stockList').innerHTML=stock.map((i,x)=>`<div class="item" style="background:${COLORS[(x+2)%7]}"><h3>${esc(i.name)} ${i.sku?'· '+esc(i.sku):''}</h3>
- <div class="row"><span class="chip">Stock ${i.qty} পিস</span><span class="chip">কেনা ৳${i.cost}</span><span class="chip">বিক্রি ৳${i.price}</span>
- <span class="chip">মোট মূল্য ৳${i.qty*i.cost}</span>${i.sup?`<span class="chip">Supplier: ${esc(i.sup)}</span>`:''}${i.qty<=i.low?'<span class="chip">⚠️ Low stock</span>':''}</div>
- <div class="row"><button class="small" onclick="adjStock(${i.id},1)">+1</button><button class="small" onclick="adjStock(${i.id},-1)">−1 বিক্রি</button>
- <button class="small del" onclick="delStock(${i.id})">মুছুন</button></div></div>`).join('')||'<div class="card">কোনো product নেই</div>';
- $('purchases').innerHTML=purchases.map(p=>`<div class="row"><span class="chip">${esc(p.at)}</span><span class="chip">${esc(p.name)} ×${p.qty}</span><span class="chip">৳${p.cost}</span><span class="chip">${esc(p.sup||'')}</span></div>`).join('')||'Purchase নেই';
- $('leads').innerHTML=leads.map((l,i)=>`
- <div class="item" style="background:${COLORS[(i+3)%7]}"><h3>${esc(l.name)} · ${esc(l.phone)}</h3>
- ${esc(l.note||'')}
- <div class="row"><span class="chip">${esc(l.stage)}</span><span class="chip">৳${l.val}</span><span class="chip">${esc(l.pri)}</span>${l.date?`<span class="chip">Follow-up: ${l.date}</span>`:''}</div>
- <div class="row"><button class="small" onclick="follow(${l.id},1)">+1 দিন</button><button class="small" onclick="follow(${l.id},3)">+3 দিন</button><button class="small" onclick="follow(${l.id},7)">+7 দিন</button>
- <a class="small" href="tel:${esc(l.phone)}">📞 Call</a><button class="small del" onclick="delL(${l.id})">মুছুন</button></div>
- <small>${l.hist.map(esc).join('<br>')}</small></div>`).join('')||'<div class="card">কোনো lead নেই</div>';
- $('srSuggest').innerHTML=suggestions.map((g,i)=>`<div class="item" style="background:#fef9c3"><b>${g.count} বার এসেছে:</b> ${esc(g.text)}
- <div class="row"><button class="small" onclick="approveSuggest(${i})">✅ Saved Reply করুন</button></div></div>`).join('')
-  ||($('srScan').value?'<p>বারবার আসা উত্তর পাইনি (কমপক্ষে 2 বার লাগবে)</p>':'');
- $('savedList').innerHTML=saved.map((x,i)=>`<div class="item" style="background:${COLORS[(i+4)%7]}"><h3>${esc(x.title)} ${x.auto?'🤖 auto':''}</h3>${esc(x.text)}
- <div class="row">${x.keys.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}<span class="chip">ব্যবহার ${x.used} বার</span></div>
- <div class="row"><button class="small del" onclick="delSaved(${x.id})">মুছুন</button></div></div>`).join('')||'<div class="card">কোনো Saved Reply নেই</div>';
- $('comments').innerHTML=comments.map((c,i)=>`<div class="item" style="background:${COLORS[(i+5)%7]}"><h3>${esc(c.name)} · ${esc(c.chan)}</h3>
- ${c.post?'Post: '+esc(c.post)+'<br>':''}“${esc(c.text)}”
- <div class="row"><span class="chip">${esc(c.status)}</span><span class="chip">${esc(c.at)}</span></div>
- ${c.reply?'<p>✅ উত্তর: '+esc(c.reply)+'</p>':`<label>উত্তর ${c.suggest?'(🤖 Saved Reply থেকে সাজেস্ট)':''}<textarea id="cmReply${c.id}" rows="2">${esc(c.suggest)}</textarea></label>
- <div class="row"><button class="small" onclick="replyComment(${c.id})">উত্তর দিন</button>
- <button class="small" onclick="setComment(${c.id},'Inbox-এ নেওয়া')">Inbox-এ নিন</button>
- <button class="small" onclick="setComment(${c.id},'অভিযোগ ⚠️')">অভিযোগ</button>
- <button class="small" onclick="setComment(${c.id},'Hide করা')">Hide</button>`}
- <button class="small del" onclick="delComment(${c.id})">মুছুন</button></div></div>`).join('')||'<div class="card">কোনো comment নেই</div>';
- const leadDue=leads.filter(l=>l.date&&l.date<=today);
- $('followList').innerHTML='<div class="card"><h2>আজ due: Lead থেকে '+leadDue.length+'টা, Follow-up থেকে '+followups.filter(f=>f.status=='বাকি'&&f.date<=today).length+'টা</h2></div>'
-  +followups.map((f,i)=>`<div class="item" style="background:${COLORS[(i+6)%7]}"><h3>${esc(f.name)} · ${esc(f.phone)}</h3>${esc(f.msg||'')}
-  <div class="row"><span class="chip">${f.date}</span><span class="chip">${esc(f.why)}</span><span class="chip">${esc(f.status)}</span>${f.date<=today&&f.status=='বাকি'?'<span class="chip">⏰ আজ due</span>':''}</div>
-  <div class="row"><button class="small" onclick="followDone(${f.id})">✅ হয়ে গেছে</button>
-  <button class="small" onclick="followSnooze(${f.id},1)">+1 দিন</button><button class="small" onclick="followSnooze(${f.id},3)">+3 দিন</button>
-  ${f.phone?`<a class="small" href="https://wa.me/88${esc(f.phone).replace(/\D/g,'')}" target="_blank">WhatsApp</a>`:''}
-  <button class="small del" onclick="delFollow(${f.id})">মুছুন</button></div></div>`).join('');
- $('broadcastList').innerHTML=broadcasts.map((b,i)=>`<div class="item" style="background:${COLORS[(i+1)%7]}"><h3>📣 ${esc(b.title)}</h3>${esc(b.msg)}
- <div class="row"><span class="chip">${esc(b.status)}</span><span class="chip">${b.count} জন lead</span>${b.when?`<span class="chip">${esc(b.when.replace('T',' '))}</span>`:''}</div>
- <div class="row"><button class="small del" onclick="delBroadcast(${b.id})">মুছুন</button></div></div>`).join('')||'<div class="card">কোনো broadcast নেই</div>';
- // remaining modules
- $('productList').innerHTML=products.map((x,i)=>`<div class="item" style="background:${COLORS[i%7]}">
- ${x.img?`<img src="${esc(x.img)}" style="max-width:120px;border-radius:12px" onerror="this.remove()">`:''}
- <h3>${esc(x.name)} ${x.code?'· '+esc(x.code):''}</h3>${esc(x.desc||'')}
- <div class="row"><span class="chip">৳${x.price}</span>${x.cat?`<span class="chip">${esc(x.cat)}</span>`:''}${x.size?`<span class="chip">${esc(x.size)}</span>`:''}${x.colour?`<span class="chip">${esc(x.colour)}</span>`:''}<span class="chip">${x.ready?'✅ ছবি আছে — photo চিনবে':'⚠️ ছবি নেই'}</span></div>
- ${x.tags?'<div class="row">'+x.tags.split(',').map(t=>`<span class="chip">${esc(t.trim())}</span>`).join('')+'</div>':''}
- <div class="row"><button class="small del" onclick="delProduct(${x.id})">মুছুন</button></div></div>`).join('')||'<div class="card">কোনো product নেই</div>';
- $('zPick').innerHTML=zones.map(z=>`<option value="${z.id}">${esc(z.name)} — ৳${z.charge}</option>`).join('');
- let zp=zones.find(z=>z.id==$('zPick').value)||zones[0],za=+$('zAmt').value||0;
- $('zoneCalc').innerHTML=zp?`<p><b>মোট: ৳${za+zp.charge}</b> (পণ্য ৳${za} + delivery ৳${zp.charge}, ${esc(zp.days||'')})</p>`:'';
- $('zoneList').innerHTML=zones.map((z,i)=>`<div class="item" style="background:${COLORS[(i+1)%7]}"><h3>${esc(z.name)}</h3>
- <div class="row"><span class="chip">Charge ৳${z.charge}</span><span class="chip">${esc(z.days||'')}</span></div>
- <div class="row"><button class="small del" onclick="delZone(${z.id})">মুছুন</button></div></div>`).join('');
- $('offerList').innerHTML=offers.map((o,i)=>`<div class="item" style="background:${COLORS[(i+3)%7]}"><h3>🎁 ${esc(o.name)}</h3>
- <div class="row"><span class="chip">${o.pct}% ছাড়</span><span class="chip">কমপক্ষে ৳${o.min}</span>${o.end?`<span class="chip">শেষ ${o.end}</span>`:''}<span class="chip">${o.on?'চালু ✅':'বন্ধ'}</span></div>
- <div class="row"><button class="small" onclick="toggleOffer(${o.id})">${o.on?'বন্ধ করুন':'চালু করুন'}</button><button class="small del" onclick="delOffer(${o.id})">মুছুন</button></div></div>`).join('')||'<div class="card">কোনো offer নেই</div>';
- $('callList').innerHTML=calls.map((c,i)=>`<div class="item" style="background:${COLORS[(i+2)%7]}"><h3>${esc(c.name)} · ${esc(c.phone)}</h3>
- <div class="row"><span class="chip">${esc(c.why)}</span><span class="chip">${c.date}</span><span class="chip">${esc(c.status)}</span>${c.date<=today&&c.status=='বাকি'?'<span class="chip">⏰ আজ call</span>':''}</div>
- <div class="row"><a class="small" href="tel:${esc(c.phone)}">📞 Call</a><button class="small" onclick="setCall(${c.id},'হয়ে গেছে')">✅ হয়ে গেছে</button>
- <button class="small" onclick="setCall(${c.id},'পরে আবার')">পরে আবার</button><button class="small del" onclick="delCall(${c.id})">মুছুন</button></div></div>`).join('')||'<div class="card">Call বাকি নেই</div>';
- $('ticketList').innerHTML=tickets.map((t,i)=>`<div class="item" style="background:${COLORS[(i+4)%7]}"><h3>🎫 ${esc(t.title)}</h3>${esc(t.note||'')}
- <div class="row"><span class="chip">${esc(t.dept)}</span><span class="chip">${esc(t.pri)}</span><span class="chip">${esc(t.status)}</span>${t.name?`<span class="chip">${esc(t.name)}</span>`:''}</div>
- <div class="row"><button class="small" onclick="setTicket(${t.id},'কাজ চলছে')">কাজ চলছে</button><button class="small" onclick="setTicket(${t.id},'সমাধান ✅')">সমাধান</button>
- <button class="small del" onclick="delTicket(${t.id})">মুছুন</button></div></div>`).join('')||'<div class="card">কোনো ticket নেই</div>';
- let delivered=orders.filter(o=>o.status=='Delivered'),revenue=delivered.reduce((a,o)=>a+o.amt+o.del,0);
- $('analytics').innerHTML=`<div class="stats">
- <div class="stat s1"><b>${orders.length}</b>Order</div><div class="stat s2"><b>৳${revenue}</b>Delivered বিক্রি</div>
- <div class="stat s3"><b>${leads.length}</b>Lead</div><div class="stat s4"><b>${leads.filter(l=>l.stage=='Order করেছে').length}</b>Lead থেকে order</div>
- <div class="stat s5"><b>${comments.filter(c=>c.status=='উত্তর বাকি').length}</b>Comment উত্তর বাকি</div>
- <div class="stat s1"><b>${tickets.filter(t=>t.status!='সমাধান ✅').length}</b>খোলা Ticket</div>
- <div class="stat s2"><b>৳${(balance.paisa/100).toFixed(2)}</b>Balance</div>
- <div class="stat s3"><b>${products.length}</b>Catalogue product</div></div>
- <p>Ads ROI / channel-wise report live backend + ad connect-এর পর আসবে।</p>`;
- $('activityList').innerHTML=activity.slice(0,50).map(a=>`<div class="row"><span class="chip">${esc(a.at)}</span><span>${esc(a.what)}</span></div>`).join('')||'এখনো activity নেই';
- $('knowledgeList').innerHTML=knowledge.map((k,i)=>`<div class="item" style="background:${COLORS[(i+5)%7]}"><h3>🧠 ${esc(k.title)}</h3>${esc(k.text)}
- <div class="row">${k.keys.split(',').map(x=>`<span class="chip">${esc(x.trim())}</span>`).join('')}</div>
- <div class="row"><button class="small del" onclick="delKnowledge(${k.id})">মুছুন</button></div></div>`).join('')||'<div class="card">Knowledge খালি — AI উত্তর দিতে পারবে না</div>';
- $('ruleList').innerHTML=rules.map((r,i)=>`<div class="item" style="background:${COLORS[(i+6)%7]}">${esc(r.text)}
- <div class="row"><span class="chip">${r.published?'Published ✅':'⚠️ Unpublished — customer পুরনো নিয়ম পাচ্ছে'}</span></div>
- <div class="row">${r.published?'':`<button class="small" onclick="publishRule(${r.id})">Publish করুন</button>`}<button class="small del" onclick="delRule(${r.id})">মুছুন</button></div></div>`).join('');
- $('channelList').innerHTML=channels.map((c,i)=>`<div class="item" style="background:${COLORS[i%7]}"><h3>${esc(c.name)}</h3>
- <div class="row"><span class="chip">${c.on?'AI চালু 🤖':'বন্ধ'}</span><button class="small" onclick="toggleChannel(${i})">${c.on?'বন্ধ করুন':'চালু করুন'}</button></div></div>`).join('');
- if(document.activeElement.id!='shName'){$('shName').value=shop.name||'';$('shColour').value=shop.colour||'#7c3aed';$('shPhone').value=shop.phone||'';$('shAddr').value=shop.addr||''}
- $('shopPreview').innerHTML=shop.name?`<div class="item" style="background:${esc(shop.colour)};color:#fff"><h3>🏪 ${esc(shop.name)}</h3>${esc(shop.addr||'')} ${shop.phone?'· '+esc(shop.phone):''}<br>${products.length}টা product catalogue-এ</div>`:'';
- $('socialList').innerHTML=social.map((x,i)=>`<div class="item" style="background:${COLORS[(i+1)%7]}"><h3>🗓️ ${esc(x.title)}</h3>${esc(x.cap||'')}
- <div class="row"><span class="chip">${esc(x.where)}</span>${x.when?`<span class="chip">${esc(x.when.replace('T',' '))}</span>`:''}<span class="chip">${esc(x.status)}</span></div>
- <div class="row"><button class="small" onclick="setSocial(${x.id},'Approve ✅ — schedule হবে')">Approve</button>
- <button class="small del" onclick="delSocial(${x.id})">মুছুন</button></div></div>`).join('')||'<div class="card">Calendar খালি</div>';
-
+const API='https://promosibd-api.promosibd.workers.dev';
+firebase.initializeApp({"apiKey":"AIzaSyCXUAd-84SbqqyszFazqXFoOWuWZJaxaJ0","authDomain":"task-handler-cdd5f.firebaseapp.com","projectId":"task-handler-cdd5f","storageBucket":"task-handler-cdd5f.firebasestorage.app","messagingSenderId":"939822467986","appId":"1:939822467986:web:2e9fad187ed30394950f4b"});
+let idToken=null,me=null;
+const own=[['Asteen Lifestyle','asteenlifestyle.com','c1'],['Biyeshadi','biyeshadi.xyz','c2'],['DropBazzar','dropbazzar.com','c3'],['ComboBazar','combobazar.shokolbazar.com','c4'],['ShokolBazar','shokolbazar.com','c5'],['CactusBD','cactusbd.store','c6']];
+ownBiz.innerHTML=own.map(b=>`<div class="card ${b[2]}"><h3>${b[0]}</h3><p>${b[1]}</p><button onclick="prefill('${b[0]}','https://${b[1]}')">Site Activation</button><button class="alt" onclick="prefill('${b[0]}','https://${b[1]}')">Page Activation</button></div>`).join('');
+function prefill(n,u){bizName.value=n;siteUrl.value=u;signupSec.scrollIntoView({behavior:'smooth'});signupMsg.textContent='Login করে Signup চাপলেই trial + activation শুরু হবে।'}
+async function login(){try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){signupMsg.textContent='Login হয়নি: '+e.message}}
+function logout(){firebase.auth().signOut()}
+async function api(path,method,body){
+  const r=await fetch(API+path,{method:method||'GET',headers:{'Content-Type':'application/json',...(idToken?{Authorization:'Bearer '+idToken}:{})},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));return{status:r.status,d};
 }
-render();
+const taka=p=>'৳'+(p/100).toFixed(2);
+async function refresh(){
+  if(!idToken)return;
+  const{ d }=await api('/api/biz/me');
+  me=d;
+  if(d.is_admin){adminSec.classList.remove('hidden');loadAdmin()}
+  if(!d.client){dashSec.classList.add('hidden');topupSec.classList.add('hidden');return}
+  const c=d.client;
+  dashSec.classList.remove('hidden');topupSec.classList.remove('hidden');
+  dName.textContent=c.business_name;dStatus.textContent=c.status;
+  dBalance.textContent=taka(c.balance_paisa);
+  dTrial.textContent=c.trial_expires?('Free trial expiry: '+new Date(c.trial_expires).toLocaleString('bn-BD')):'';
+  siteState.textContent=c.site_active?'✅ Site active':'Site এখনো active হয়নি';
+  pageState.textContent=c.page_active?('✅ Page activation recorded: '+(c.page_url||'')):'Page activation হয়নি';
+  if(c.embed_key){embedBox.classList.remove('hidden');
+    embedCode.value='<script src="https://promosibd.netlify.app/bizbondhu-widget.js" data-key="'+c.embed_key+'"><\/script>';}
+  ledger.innerHTML='<table><tr><th>সময়</th><th>Type</th><th>Amount</th><th>Balance</th><th>Note</th></tr>'+
+    (d.ledger||[]).map(l=>`<tr><td>${l.created_at}</td><td>${l.type}</td><td>${taka(l.amount_paisa)}</td><td>${taka(l.balance_after_paisa)}</td><td>${l.note||''}</td></tr>`).join('')+'</table>';
+  myTopups.innerHTML=(d.topups||[]).map(t=>`<p>${taka(t.amount_paisa)} · ${t.method} · ${t.trxid} · <b>${t.status}</b></p>`).join('');
+}
+async function signup(){
+  if(!idToken){signupMsg.textContent='আগে Google login করুন।';return login()}
+  const{status,d}=await api('/api/biz/signup','POST',{business_name:bizName.value,site_url:siteUrl.value,page_url:pageUrl.value});
+  signupMsg.textContent=status===200?(d.trial_granted?'✅ Signup হয়েছে, ৳50 free trial যোগ হয়েছে!':'✅ তথ্য update হয়েছে।'):('হয়নি: '+(d.error||status));
+  refresh();
+}
+async function topup(){
+  const{status,d}=await api('/api/biz/topup','POST',{amount_taka:Number(tpAmount.value),method:tpMethod.value,trxid:tpTrxid.value});
+  topupMsg.textContent=status===200?'✅ Top-up pending — verify হলে balance যোগ হবে।':('হয়নি: '+(d.error||status));
+  refresh();
+}
+async function activate(kind){
+  const{status,d}=await api('/api/biz/activate','POST',{kind,page_url:pageUrl.value});
+  signupMsg.textContent=status===200?'✅ Activation হয়েছে।':('হয়নি: '+(d.error||status));
+  refresh();dashSec.scrollIntoView({behavior:'smooth'});
+}
+async function send(){
+  const t=msg.value.trim();if(!t)return;msg.value='';
+  chat.innerHTML+='<p><b>আপনি:</b> '+t.replace(/</g,'&lt;')+'</p>';
+  if(!idToken){chatMsg.textContent='আগে Google login + signup করুন।';return}
+  const{status,d}=await api('/api/biz/chat','POST',{prompt:t});
+  if(d.ok){chat.innerHTML+='<p><b>BizBondhu:</b> '+String(d.text).replace(/</g,'&lt;')+'</p>';chatMsg.textContent='Balance: '+taka(d.balance_paisa)}
+  else chatMsg.textContent=d.error||('Error '+status);
+  chat.scrollTop=chat.scrollHeight;refresh();
+}
+async function loadAdmin(){
+  const{d}=await api('/api/biz/admin/clients');
+  pendingTopups.innerHTML=(d.pending_topups||[]).length?(d.pending_topups.map(t=>`<p>${t.email} · ${taka(t.amount_paisa)} · ${t.method} · TrxID ${t.trxid}
+    <button onclick="approve(${t.id})">Approve</button><button class="warn" onclick="rejectTp(${t.id})">Reject</button></p>`).join('')):'<p>Pending নেই।</p>';
+  allClients.innerHTML='<table><tr><th>ব্যবসা</th><th>Email</th><th>Balance</th><th>Status</th><th>Site/Page</th><th></th></tr>'+
+    (d.clients||[]).map(c=>`<tr><td>${c.business_name||''}</td><td>${c.email}</td><td>${taka(c.balance_paisa)}</td><td>${c.status}</td><td>${c.site_active?'✅':'—'}/${c.page_active?'✅':'—'}</td>
+    <td><button class="grey" onclick="pauseClient('${c.email}','${c.status==='paused'?'active':'paused'}')">${c.status==='paused'?'Unpause':'Pause'}</button></td></tr>`).join('')+'</table>';
+}
+async function approve(id){await api('/api/biz/admin/topup-approve','POST',{id});loadAdmin();refresh()}
+async function rejectTp(id){await api('/api/biz/admin/topup-reject','POST',{id});loadAdmin()}
+async function pauseClient(email,status){await api('/api/biz/admin/pause','POST',{email,status});loadAdmin()}
+firebase.auth().onAuthStateChanged(async u=>{
+  if(u){idToken=await u.getIdToken();who.textContent='Login: '+u.email;loginBtn.classList.add('hidden');logoutBtn.classList.remove('hidden');refresh()}
+  else{idToken=null;who.textContent='Login করা নেই';loginBtn.classList.remove('hidden');logoutBtn.classList.add('hidden')}
+});
 </script></body></html>
