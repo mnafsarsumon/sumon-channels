@@ -215,7 +215,10 @@ localStorage.setItem('bb_takeovers',JSON.stringify(takeovers));localStorage.setI
 localStorage.setItem('bb_stock',JSON.stringify(stock));localStorage.setItem('bb_purchases',JSON.stringify(purchases));
 localStorage.setItem('bb_saved',JSON.stringify(saved));localStorage.setItem('bb_comments',JSON.stringify(comments));
 localStorage.setItem('bb_followups',JSON.stringify(followups));localStorage.setItem('bb_broadcasts',JSON.stringify(broadcasts));render()}
-function aiOn(){return balance.paisa>=REPLY_PAISA}
+const OWNER_EMAILS=['mnafsarsumon@gmail.com','promosibd@gmail.com']; // Owner unlimited, no expiry (Sumon + Nil)
+function currentEmail(){try{var u=(window.BB&&BB.user)||(window.firebase&&firebase.auth&&firebase.auth().currentUser);return u&&u.email?String(u.email).toLowerCase():''}catch(e){return ''}}
+function isOwnerUnlimited(){return !!(balance&&balance.unlimited)||OWNER_EMAILS.includes(currentEmail())}
+function aiOn(){return isOwnerUnlimited()||balance.paisa>=REPLY_PAISA}
 function checkRevert(){let changed=false;takeovers.forEach(t=>{if(t.mode=='human'&&t.expiresAt&&Date.now()>=t.expiresAt){t.mode='ai';t.hist.push(new Date().toLocaleString('bn-BD')+' সময় শেষ — AI-এর কাছে ফিরলো (auto-revert)');changed=true}});if(changed)save();return changed}
 function addTakeover(){if(!$('tkName').value)return alert('Customer নাম দিন');let mins=+$('tkDur').value;
  takeovers.unshift({id:Date.now(),name:$('tkName').value,phone:$('tkPhone').value,chan:$('tkChan').value,mode:'human',expiresAt:mins?Date.now()+mins*60000:null,hist:[new Date().toLocaleString('bn-BD')+' human takeover '+(mins?mins/60+' ঘণ্টা':'ফেরত না দেওয়া পর্যন্ত')]});save()}
@@ -225,7 +228,7 @@ function delT(id){if(confirm('মুছবেন?')){takeovers=takeovers.filter(
 function topup(){let a=+$('topAmt').value||0;if(a<=0)return alert('Top-up টাকা দিন');balance.paisa+=Math.round(a*100);
  balance.ledger.unshift({at:new Date().toLocaleString('bn-BD'),what:'Top-up',paisa:Math.round(a*100),bal:balance.paisa});save()}
 function saveThreshold(){balance.thresholdPaisa=Math.round((+$('balTh').value||0)*100);save()}
-function chargeReply(){if(!aiOn())return false;balance.paisa-=REPLY_PAISA;
+function chargeReply(){if(!aiOn())return false;if(isOwnerUnlimited()){balance.ledger.unshift({at:new Date().toLocaleString('bn-BD'),what:'AI reply (Owner unlimited — no charge, no expiry)',paisa:0,bal:balance.paisa});return true}balance.paisa-=REPLY_PAISA;
  balance.ledger.unshift({at:new Date().toLocaleString('bn-BD'),what:'AI reply',paisa:-REPLY_PAISA,bal:balance.paisa});return true}
 function simulateReply(){if(!chargeReply()){alert('Balance শেষ — AI বন্ধ (auto-stop)');render();return}save()}
 function addStock(){if(!$('iName').value)return alert('Product নাম দিন');
@@ -339,7 +342,7 @@ function render(){
  <a class="small" href="tel:${esc(o.phone)}">📞 Call</a><a class="small" href="https://wa.me/88${esc(o.phone).replace(/\D/g,'')}" target="_blank">WhatsApp</a>
  <button class="small del" onclick="delO(${o.id})">মুছুন</button></div></div>`).join('')||'<div class="card">কোনো order নেই</div>';
  // alerts + new modules
- const lowBal=balance.paisa<=balance.thresholdPaisa,lowStock=stock.filter(i=>i.qty<=i.low);
+ const lowBal=!isOwnerUnlimited()&&balance.paisa<=balance.thresholdPaisa,lowStock=stock.filter(i=>i.qty<=i.low);
  $('alerts').innerHTML=(!aiOn()?'<p class="warn">⛔ Balance শেষ — AI বন্ধ (auto-stop)। Top-up করলে আবার চালু হবে।</p>':lowBal?'<p class="warn">⚠️ Low balance: ৳'+(balance.paisa/100).toFixed(2)+' — top-up করুন।</p>':'')
   +(lowStock.length?'<p class="warn">📦 Low stock: '+lowStock.map(i=>esc(i.name)+' ('+i.qty+')').join(', ')+'</p>':'');
  $('takeovers').innerHTML=takeovers.map((t,i)=>{let left=t.expiresAt?Math.max(0,Math.round((t.expiresAt-Date.now())/60000)):null;
@@ -348,7 +351,10 @@ function render(){
   ${t.mode=='human'?`<span class="chip">${left===null?'ফেরত না দেওয়া পর্যন্ত':'আর '+left+' মিনিট'}</span>`:''}</div>
   <div class="row">${t.mode=='human'?`<button class="small" onclick="handBack(${t.id})">AI-কে ফেরত দিন</button>`:`<button class="small" onclick="retake(${t.id},60)">Takeover 1 ঘণ্টা</button><button class="small" onclick="retake(${t.id},240)">4 ঘণ্টা</button><button class="small" onclick="retake(${t.id},0)">ফেরত না দেওয়া পর্যন্ত</button>`}
   <button class="small del" onclick="delT(${t.id})">মুছুন</button></div><small>${t.hist.map(esc).join('<br>')}</small></div>`}).join('')||'<div class="card">কোনো takeover নেই — সব chat AI-এর কাছে</div>';
- $('balBox').innerHTML=`<div class="stats"><div class="stat s2"><b>৳${(balance.paisa/100).toFixed(2)}</b>Balance</div>
+ $('balBox').innerHTML=isOwnerUnlimited()?`<div class="stats"><div class="stat s2"><b>∞ Unlimited</b>Owner Balance — no expiry</div>
+ <div class="stat s1"><b>চালু 🤖</b>AI auto-reply (কখনো auto-stop নয়)</div>
+ <div class="stat s3"><b>∞</b>আর reply হবে</div></div>`
+ :`<div class="stats"><div class="stat s2"><b>৳${(balance.paisa/100).toFixed(2)}</b>Balance</div>
  <div class="stat ${aiOn()?'s1':'s4'}"><b>${aiOn()?'চালু 🤖':'বন্ধ ⛔'}</b>AI auto-reply</div>
  <div class="stat s3"><b>${Math.floor(balance.paisa/REPLY_PAISA)}</b>আর reply হবে</div></div>`;
  $('ledger').innerHTML=balance.ledger.slice(0,30).map(e=>`<div class="row"><span class="chip">${esc(e.at)}</span><span class="chip">${esc(e.what)}</span><span class="chip">${e.paisa>0?'+':'−'}৳${Math.abs(e.paisa/100).toFixed(2)}</span><span class="chip">Balance ৳${(e.bal/100).toFixed(2)}</span></div>`).join('')||'Ledger খালি';
@@ -422,7 +428,7 @@ function render(){
  <div class="stat s3"><b>${leads.length}</b>Lead</div><div class="stat s4"><b>${leads.filter(l=>l.stage=='Order করেছে').length}</b>Lead থেকে order</div>
  <div class="stat s5"><b>${comments.filter(c=>c.status=='উত্তর বাকি').length}</b>Comment উত্তর বাকি</div>
  <div class="stat s1"><b>${tickets.filter(t=>t.status!='সমাধান ✅').length}</b>খোলা Ticket</div>
- <div class="stat s2"><b>৳${(balance.paisa/100).toFixed(2)}</b>Balance</div>
+ <div class="stat s2"><b>${isOwnerUnlimited()?'∞ Unlimited':'৳'+(balance.paisa/100).toFixed(2)}</b>Balance${isOwnerUnlimited()?' — no expiry':''}</div>
  <div class="stat s3"><b>${products.length}</b>Catalogue product</div></div>
  <p>Ads ROI / channel-wise report live backend + ad connect-এর পর আসবে।</p>`;
  $('activityList').innerHTML=activity.slice(0,50).map(a=>`<div class="row"><span class="chip">${esc(a.at)}</span><span>${esc(a.what)}</span></div>`).join('')||'এখনো activity নেই';
@@ -644,7 +650,7 @@ function bbLoad(){
         if(n==="__balance")BB.balanceLive=false;
         return}
       if(n==="__balance"){BB.balanceLive=true;
-        balance={paisa:+rows.paisa||0,thresholdPaisa:+rows.threshold_paisa||10000,
+        balance={paisa:+rows.paisa||0,unlimited:!!(rows.unlimited||rows.is_owner||rows.owner_unlimited)||OWNER_EMAILS.includes(currentEmail()),thresholdPaisa:+rows.threshold_paisa||10000,
           ledger:(rows.ledger||[]).map(function(l){return{at:l.created_at||"",what:l.what||"",paisa:+l.paisa||0,bal:+l.balance_after||0}})};
       }else if(n==="__shop"){
         if(rows)shop={name:rows.name||"",colour:rows.colour||"#7c3aed",phone:rows.phone||"",addr:rows.address||""};
@@ -661,7 +667,7 @@ function bbLoad(){
     BB.shopSnap=(shop&&shop.name&&res.some(function(p){return p[0]==="__shop"&&p[1]}))?JSON.stringify(shop):null;
     if(BB.balanceLive)BB.balSnap=balance.thresholdPaisa;
     BB.loading=true;try{save();save2()}finally{BB.loading=false}
-    setWarn("✅ Live backend চালু — data server-এ save হচ্ছে ("+(BB.user?BB.user.email:"")+")। সব device-এ একই data।");
+    setWarn("✅ Live backend চালু — data server-এ save হচ্ছে ("+(BB.user?BB.user.email:"")+")। সব device-এ একই data।"+(isOwnerUnlimited()?" Owner unlimited — balance শেষ হবে না, no expiry, AI auto-stop হবে না।":""));
     setStatus(BB.loadErrs.length?("⚠️ আংশিক sync — কিছু module server থেকে আসেনি: "+BB.loadErrs[0]):"✅ Server sync চালু");
     maybeShowMigrate();
   }).catch(function(e){
@@ -741,9 +747,11 @@ save2=function(){_save2();if(BB.mode==="server"&&!BB.loading)scheduleSync()};
 /* money safety in server mode */
 var _topup=topup,_simulate=simulateReply;
 topup=function(){
+  if(BB.mode==="server"&&isOwnerUnlimited()){alert("Owner unlimited — top-up লাগবে না, balance কখনো শেষ হবে না, no expiry।");return}
   if(BB.mode==="server"){alert("Live mode-এ নিজে top-up করা যায় না। Payment (bKash/Nagad/Bank) verify হলে admin balance যোগ করবে — minimum top-up ৳1,000।");return}
   _topup();};
 simulateReply=function(){
+  if(BB.mode==="server"&&isOwnerUnlimited()){alert("Owner unlimited — AI চালু আছে, reply-তে balance কাটবে না, auto-stop হবে না, no expiry।");return}
   if(BB.mode==="server"){alert("Live mode-এ test reply দিয়ে balance কাটা যায় না — আসল AI reply-তেই প্রতি reply ৳0.20 কাটবে। Balance এখন ৳"+(balance.paisa/100).toFixed(2));return}
   _simulate();};
 
