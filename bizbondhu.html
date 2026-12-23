@@ -168,15 +168,37 @@ label{font-size:14px;font-weight:700}input,select,textarea{width:100%;padding:11
 
 <section id="secA" style="display:none">
 <div class="card"><h2>📊 Analytics — এক নজরে</h2><div id="analytics"></div></div>
-<div class="card"><h2>🕘 Activity Log — কে কী করলো</h2><div id="activityList"></div></div></section>
+<div class="card"><h2>🕘 Activity Log — কে কী করলো</h2>
+<div class="grid"><label>ধরন<select id="actFilter" onchange="render()">
+<option value="">সব ধরন</option><option>Knowledge</option><option>Channel</option><option>Ticket</option>
+<option>Order</option><option>Lead</option><option>Product</option><option>knowledge</option><option>channels</option>
+</select></label>
+<label>খুঁজুন<input id="actSearch" placeholder="site / বিষয় লিখুন" oninput="render()"></label></div>
+<div id="activitySummary"></div><div id="activityList"></div></div></section>
 
 <section id="secG" style="display:none">
 <div class="card"><h2>🧠 Knowledge — AI যা জানবে</h2><div class="grid">
 <label>বিষয়<input id="knTitle" placeholder="Delivery charge"></label>
-<label>Keyword<input id="knKeys" placeholder="delivery, charge, ডেলিভারি"></label></div>
+<label>Keyword<input id="knKeys" placeholder="delivery, charge, ডেলিভারি"></label>
+<label>কোন site-এর জন্য<select id="knSite">
+<option value="all">🌐 সব site (common)</option>
+<option value="cactusbd.store">CactusBD — cactusbd.store</option>
+<option value="asteenlifestyle.com">Asteen Lifestyle — asteenlifestyle.com</option>
+<option value="biyeshadi.xyz">Biyeshadi — biyeshadi.xyz</option>
+<option value="dropbazzar.com">DropBazzar — dropbazzar.com</option>
+<option value="combobazar.shokolbazar.com">ComboBazar — combobazar.shokolbazar.com</option>
+<option value="shokolbazar.com">ShokolBazar — shokolbazar.com</option>
+</select></label></div>
+<p style="margin:4px 0">Site select করলে এই Knowledge শুধু ওই site-এর AI ব্যবহার করবে। সব site-এ প্রযোজ্য হলে “সব site” রাখুন।</p>
 <label>সঠিক তথ্য<textarea id="knText" rows="3" placeholder="ঢাকায় ৬০ টাকা, ঢাকার বাইরে ১২০ টাকা"></textarea></label>
 <button class="btn" onclick="addKnowledge()">Knowledge save করুন</button>
-<p>শুধু নিজের ব্যবসার তথ্য। AI এর বাইরে বানিয়ে বলবে না (Knowledge Gate)।</p></div><div id="knowledgeList"></div>
+<p>শুধু নিজের ব্যবসার তথ্য। AI এর বাইরে বানিয়ে বলবে না (Knowledge Gate)।</p></div>
+<div class="card"><label>Knowledge দেখুন — site অনুযায়ী<select id="knFilter" onchange="render()">
+<option value="">সব Knowledge</option><option value="all">🌐 সব site (common)</option>
+<option value="cactusbd.store">CactusBD</option><option value="asteenlifestyle.com">Asteen Lifestyle</option>
+<option value="biyeshadi.xyz">Biyeshadi</option><option value="dropbazzar.com">DropBazzar</option>
+<option value="combobazar.shokolbazar.com">ComboBazar</option><option value="shokolbazar.com">ShokolBazar</option>
+</select></label></div><div id="knowledgeList"></div>
 <div class="card"><h2>🤖 Agent Desk — নিজের ভাষায় শেখান, test করুন</h2>
 <label>নিয়ম শেখান<textarea id="agRule" rows="2" placeholder="দাম জিজ্ঞেস করলে আগে size জিজ্ঞেস করবে"></textarea></label>
 <button class="btn" style="background:#7c3aed" onclick="addRule()">শেখান (Publish বাকি থাকবে)</button>
@@ -303,7 +325,7 @@ function addTicket(){if(!$('tiTitle').value)return alert('বিষয় দি
 function setTicket(id,st){tickets.find(x=>x.id==id).status=st;save2()}
 function delTicket(id){tickets=tickets.filter(x=>x.id!=id);save2()}
 function addKnowledge(){if(!$('knTitle').value||!$('knText').value)return alert('বিষয় আর তথ্য দিন');
- knowledge.unshift({id:Date.now(),title:$('knTitle').value,keys:$('knKeys').value.toLowerCase(),text:$('knText').value});logAct('Knowledge: '+$('knTitle').value);save2()}
+ knowledge.unshift({id:Date.now(),title:$('knTitle').value,keys:$('knKeys').value.toLowerCase(),text:$('knText').value,site:($('knSite')?$('knSite').value:'all')});logAct('Knowledge: '+$('knTitle').value+' ['+($('knSite')?$('knSite').value:'all')+']');save2()}
 function delKnowledge(id){knowledge=knowledge.filter(x=>x.id!=id);save2()}
 function addRule(){if(!$('agRule').value)return alert('নিয়ম লিখুন');
  rules.unshift({id:Date.now(),text:$('agRule').value,published:false});logAct('Agent Desk নিয়ম শেখানো (unpublished)');save2()}
@@ -431,15 +453,22 @@ function render(){
  <div class="stat s2"><b>${isOwnerUnlimited()?'∞ Unlimited':'৳'+(balance.paisa/100).toFixed(2)}</b>Balance${isOwnerUnlimited()?' — no expiry':''}</div>
  <div class="stat s3"><b>${products.length}</b>Catalogue product</div></div>
  <p>Ads ROI / channel-wise report live backend + ad connect-এর পর আসবে।</p>`;
- $('activityList').innerHTML=activity.slice(0,50).map(a=>`<div class="row"><span class="chip">${esc(a.at)}</span><span>${esc(a.what)}</span></div>`).join('')||'এখনো activity নেই';
- $('knowledgeList').innerHTML=knowledge.map((k,i)=>`<div class="item" style="background:${COLORS[(i+5)%7]}"><h3>🧠 ${esc(k.title)}</h3>${esc(k.text)}
- <div class="row">${k.keys.split(',').map(x=>`<span class="chip">${esc(x.trim())}</span>`).join('')}</div>
+ var _af=($('actFilter')?$('actFilter').value:''),_as=($('actSearch')?$('actSearch').value.trim().toLowerCase():'');
+ var _act=activity.filter(a=>(!_af||String(a.what).toLowerCase().includes(_af.toLowerCase()))&&(!_as||String(a.what).toLowerCase().includes(_as)));
+ if($('activitySummary'))$('activitySummary').innerHTML='<div class="row"><span class="chip" style="font-weight:800">মোট activity: '+activity.length+'</span><span class="chip">দেখাচ্ছে: '+_act.length+'</span><span class="chip">🧠 Knowledge: '+knowledge.length+' (site-ভিত্তিক: '+knowledge.filter(k=>k.site&&k.site!=='all').length+')</span><span class="chip">📱 Channel চালু: '+channels.filter(c=>c.on).length+'/'+channels.length+'</span></div>';
+ $('activityList').innerHTML=_act.slice(0,100).map(a=>`<div class="row" style="align-items:flex-start"><span class="chip">${esc(a.at)}</span><span>${esc(a.what)}</span></div>`).join('')||'এই filter-এ activity নেই — site widget চালু হলে customer chat/order এখানে আসবে';
+ var _knF=($('knFilter')?$('knFilter').value:'');
+ $('knowledgeList').innerHTML=knowledge.filter(k=>!_knF||(k.site||'all')===_knF||(_knF!=='all'&&(k.site||'all')==='all')).map((k,i)=>`<div class="item" style="background:${COLORS[(i+5)%7]}"><h3>🧠 ${esc(k.title)}</h3>${esc(k.text)}
+ <div class="row"><span class="chip" style="font-weight:800">🌐 ${esc((k.site&&k.site!=='all')?k.site:'সব site')}</span>${(k.keys||'').split(',').filter(Boolean).map(x=>`<span class="chip">${esc(x.trim())}</span>`).join('')}</div>
  <div class="row"><button class="small del" onclick="delKnowledge(${k.id})">মুছুন</button></div></div>`).join('')||'<div class="card">Knowledge খালি — AI উত্তর দিতে পারবে না</div>';
  $('ruleList').innerHTML=rules.map((r,i)=>`<div class="item" style="background:${COLORS[(i+6)%7]}">${esc(r.text)}
  <div class="row"><span class="chip">${r.published?'Published ✅':'⚠️ Unpublished — customer পুরনো নিয়ম পাচ্ছে'}</span></div>
  <div class="row">${r.published?'':`<button class="small" onclick="publishRule(${r.id})">Publish করুন</button>`}<button class="small del" onclick="delRule(${r.id})">মুছুন</button></div></div>`).join('');
- $('channelList').innerHTML=channels.map((c,i)=>`<div class="item" style="background:${COLORS[i%7]}"><h3>${esc(c.name)}</h3>
- <div class="row"><span class="chip">${c.on?'AI চালু 🤖':'বন্ধ'}</span><button class="small" onclick="toggleChannel(${i})">${c.on?'বন্ধ করুন':'চালু করুন'}</button></div></div>`).join('');
+ $('channelList').innerHTML=channels.map((c,i)=>{var _dom=c.external_id||'';var _code=c.embed_key?('<script src="https://mnafsarsumon.github.io/sumon-channels/bizbondhu-widget.js" data-key="'+c.embed_key+'" data-name="'+esc(c.name)+'" data-site="'+esc(_dom)+'" async><\/script>'):'';
+ return `<div class="item" style="background:${COLORS[i%7]}"><h3>${esc(c.name)}</h3>
+ <div class="row"><span class="chip">${c.on?'AI চালু 🤖':'বন্ধ'}</span>${_dom?'<span class="chip">'+esc(_dom)+'</span>':''}<button class="small" onclick="toggleChannel(${i})">${c.on?'বন্ধ করুন':'চালু করুন'}</button></div>
+ ${_code?'<label>Widget embed code — site-এর footer-এ বসান<textarea readonly rows="3" onclick="this.select()">'+esc(_code)+'</textarea></label>':'<p>Embed code পেতে Site Activation আবার click করুন (server থেকে key আসবে)।</p>'}
+ </div>`}).join('');
  if(document.activeElement.id!='shName'){$('shName').value=shop.name||'';$('shColour').value=shop.colour||'#7c3aed';$('shPhone').value=shop.phone||'';$('shAddr').value=shop.addr||''}
  $('shopPreview').innerHTML=shop.name?`<div class="item" style="background:${esc(shop.colour)};color:#fff"><h3>🏪 ${esc(shop.name)}</h3>${esc(shop.addr||'')} ${shop.phone?'· '+esc(shop.phone):''}<br>${products.length}টা product catalogue-এ</div>`:'';
  $('socialList').innerHTML=social.map((x,i)=>`<div class="item" style="background:${COLORS[(i+1)%7]}"><h3>🗓️ ${esc(x.title)}</h3>${esc(x.cap||'')}
@@ -584,14 +613,14 @@ generic("tickets",function(){return tickets},function(v){tickets=v},
  function(r){return{title:r.title||"",customer:r.name||"",department:r.dept||"",priority:r.pri||"",note:r.note||"",status:r.status||""}},
  function(s){return{id:s.id,title:s.title||"",name:s.customer||"",dept:s.department||"",pri:s.priority||"",note:s.note||"",status:s.status||"খোলা"}});
 generic("knowledge",function(){return knowledge},function(v){knowledge=v},
- function(r){return{title:r.title||"",keywords:r.keys||"",body:r.text||""}},
- function(s){return{id:s.id,title:s.title||"",keys:s.keywords||"",text:s.body||""}});
+ function(r){return{title:r.title||"",keywords:r.keys||"",body:r.text||"",site:r.site||"all"}},
+ function(s){return{id:s.id,title:s.title||"",keys:s.keywords||"",text:s.body||"",site:s.site||"all"}});
 generic("rules",function(){return rules},function(v){rules=v},
  function(r){return{body:r.text||"",published:r.published?"1":"0"}},
  function(s){return{id:s.id,text:s.body||"",published:s.published==="1"||s.published===1}});
 generic("channels",function(){return channels},function(v){channels=v},
  function(r){return{name:r.name||"",on_flag:r.on?"1":"0",external_id:r.external_id||""}},
- function(s){return{id:s.id,name:s.name||"",on:s.on_flag==="1"||s.on_flag===1,external_id:s.external_id||""}},true);
+ function(s){return{id:s.id,name:s.name||"",on:s.on_flag==="1"||s.on_flag===1,external_id:s.external_id||"",embed_key:s.embed_key||""}},true);
 generic("social",function(){return social},function(v){social=v},
  function(r){return{title:r.title||"",where_to:r.where||"",when_at:r.when||"",caption:r.cap||"",status:r.status||""}},
  function(s){return{id:s.id,title:s.title||"",where:s.where_to||"",when:s.when_at||"",cap:s.caption||"",status:s.status||"Approve বাকি"}});
