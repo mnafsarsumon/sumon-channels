@@ -835,48 +835,61 @@ else initAuth();
 </script>
 
 <script>
-/* BizBondhu Site/Page Activation wiring 22 Dec 2026
-   Buttons previously had NO click handler. Activation = channel record
-   "Site: <domain>" / "Page: <domain>" saved via existing /api/biz/channels
-   sync; ✅ shown only after server GET confirms the row. */
+/* BizBondhu Site/Page Activation wiring v2 23 Dec 2026
+   v1 relied on diff-sync (errors swallowed). Root cause found 23 Dec:
+   live Worker POST /api/biz/channels returns 500
+   "bizClientFromReq is not defined" (all other modules OK).
+   v2: direct POST per click, real server error shown, GET verify,
+   ShokolBazar excluded (AiPraktor) — buttons disabled. */
 (function(){
   function domainOf(btn){var card=btn.parentElement;var m=(card?card.textContent:'').match(/[a-z0-9.-]+\.(?:com|xyz|store)/i);return m?m[0].toLowerCase():''}
   function keyOf(type,domain){return (type==='site'?'Site: ':'Page: ')+domain}
   function findEntry(type,domain){try{return (channels||[]).find(function(c){return c.name===keyOf(type,domain)})}catch(e){return null}}
-  function setBtn(btn,state){
+  function setBtn(btn,state,msg){
     var base=btn.dataset.bbLabel||btn.textContent.trim();btn.dataset.bbLabel=base;
     if(state==='on'){btn.textContent='✅ '+base+' — Activated';btn.style.background='#15803d';btn.style.color='#fff'}
     else if(state==='wait'){btn.textContent='⏳ '+base+' — server-এ যাচ্ছে…'}
     else if(state==='pending'){btn.textContent='⚠️ '+base+' — sync বাকি, আবার click করুন'}
+    else if(state==='off'){btn.textContent='🚫 '+base+' — বাদ (AiPraktor)';btn.disabled=true;btn.style.opacity='.55';btn.style.cursor='not-allowed'}
     else{btn.textContent=base}
-    if(btn._bbStatus)btn._bbStatus.textContent=state==='on'?'✅ Server-এ save হয়েছে':state==='wait'?'⏳ অপেক্ষা করুন…':state==='pending'?'⚠️ Server confirmation আসেনি':'';
+    if(btn._bbStatus)btn._bbStatus.textContent=msg||(state==='on'?'✅ Server-এ save হয়েছে':state==='wait'?'⏳ অপেক্ষা করুন…':state==='pending'?'⚠️ Server confirmation আসেনি':state==='off'?'ShokolBazar বাদ — AiPraktor-এ আছে':'');
   }
   function refreshFromLocal(){
     document.querySelectorAll('button[data-bb-act]').forEach(function(btn){
+      if(btn.dataset.bbDomain==='shokolbazar.com')return;
       var e=findEntry(btn.dataset.bbAct,btn.dataset.bbDomain);
       if(e&&e.on&&e.id&&e.id<1e11)setBtn(btn,'on');
     });
   }
   function verify(btn,type,domain,tries){
-    if(!window.bbApi)return;
-    bbApi('/api/biz/channels').then(function(d){
+    return bbApi('/api/biz/channels').then(function(d){
       var rows=d.channels||d.items||[];
       var hit=rows.find(function(r){return r.name===keyOf(type,domain)&&(r.on_flag==='1'||r.on_flag===1||r.on===true)});
-      if(hit){setBtn(btn,'on');try{logAct(keyOf(type,domain)+' activation server-confirmed')}catch(e){}}
-      else if(tries>0)setTimeout(function(){verify(btn,type,domain,tries-1)},2000);
-      else setBtn(btn,'pending');
-    }).catch(function(){if(tries>0)setTimeout(function(){verify(btn,type,domain,tries-1)},2000);else setBtn(btn,'pending')});
+      if(hit){setBtn(btn,'on');
+        var e=findEntry(type,domain);
+        if(!e){channels.push({id:hit.id,name:keyOf(type,domain),on:true,external_id:domain})}
+        else{e.id=hit.id;e.on=true;e.external_id=domain}
+        try{localStorage.setItem('bb_channels',JSON.stringify(channels))}catch(_){}
+        try{logAct(keyOf(type,domain)+' activation server-confirmed')}catch(_){}
+        return true}
+      if(tries>0)return new Promise(function(res){setTimeout(function(){res(verify(btn,type,domain,tries-1))},2000)});
+      return false;
+    });
   }
   function activate(btn){
     var type=btn.dataset.bbAct,domain=btn.dataset.bbDomain;
+    if(domain==='shokolbazar.com'){setBtn(btn,'off');return}
     var user=window.firebase&&firebase.auth&&firebase.auth().currentUser;
-    if(!user){alert('আগে Google login করুন — login ছাড়া activation server-এ save হবে না।');return}
+    if(!user||!window.bbApi){alert('আগে Google login করুন — login ছাড়া activation server-এ save হবে না।');return}
     setBtn(btn,'wait');
-    var e=findEntry(type,domain);
-    if(!e){channels.push({name:keyOf(type,domain),on:true,external_id:domain});}
-    else{e.on=true;e.external_id=domain}
-    try{save2()}catch(err){}
-    setTimeout(function(){verify(btn,type,domain,6)},1200);
+    verify(btn,type,domain,0).then(function(already){
+      if(already)return;
+      return bbApi('/api/biz/channels','POST',{name:keyOf(type,domain),on_flag:'1',external_id:domain})
+        .then(function(){return verify(btn,type,domain,5)})
+        .then(function(ok){if(!ok)setBtn(btn,'pending','⚠️ Save পাঠানো হয়েছে, confirmation আসেনি — আবার click করুন')});
+    }).catch(function(err){
+      setBtn(btn,'pending','⚠️ Server error: '+((err&&err.message)||err)+' — আবার click করুন');
+    });
   }
   function init(){
     document.querySelectorAll('button').forEach(function(btn){
@@ -888,6 +901,7 @@ else initAuth();
       var st=document.createElement('div');
       st.style.cssText='font-size:12px;font-weight:700;margin:2px 0 6px;color:#000';
       btn.parentElement.insertBefore(st,btn.nextSibling);btn._bbStatus=st;
+      if(btn.dataset.bbDomain==='shokolbazar.com'){setBtn(btn,'off');return}
       btn.addEventListener('click',function(){activate(btn)});
     });
     refreshFromLocal();
