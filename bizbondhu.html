@@ -931,6 +931,7 @@ else initAuth();
       st.style.cssText='font-size:12px;font-weight:700;margin:2px 0 6px;color:#000';
       btn.parentElement.insertBefore(st,btn.nextSibling);btn._bbStatus=st;
       if(btn.dataset.bbDomain==='shokolbazar.com'){setBtn(btn,'off');return}
+      if(btn.dataset.bbAct==='page'){btn.textContent='⏸ Page Activation — Facebook Page access ফিরলে';btn.disabled=true;btn.style.opacity='.65';btn.style.cursor='not-allowed';if(btn._bbStatus)btn._bbStatus.textContent='Facebook Page admin access এখন নেই — appeal/access ফিরলে এখান থেকে connect হবে। Website chat Site Activation দিয়েই চলছে।';return}
       btn.addEventListener('click',function(){activate(btn)});
     });
     refreshFromLocal();
