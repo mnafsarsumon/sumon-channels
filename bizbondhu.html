@@ -1015,4 +1015,28 @@ else initAuth();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-</body></html>
+<style>/*login-card 27 Dec 2026 CMEA-style*/
+#bbLoginGate{position:fixed;inset:0;z-index:9999;background:#f7f7f5;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Century Gothic',CenturyGothic,'Hind Siliguri','Noto Sans Bengali',sans-serif}
+#bbLoginGate.bb-gate-hide{display:none!important}
+.bb-gate-card{background:#fff;width:100%;max-width:460px;border-radius:14px;box-shadow:0 2px 18px rgba(0,0,0,.08);border:1px solid #e8e8e4;padding:36px 34px 28px;text-align:left}
+.bb-gate-logo{height:56px;width:auto;max-width:220px;object-fit:contain;display:block;margin-bottom:14px}
+.bb-gate-brand{font-size:12px;letter-spacing:2px;color:#8a8a85!important;font-weight:700;text-transform:uppercase;margin:0 0 6px}
+.bb-gate-card h2{font-size:24px;color:#111!important;margin:0 0 8px;line-height:1.25}
+.bb-gate-sub{font-size:14px;color:#555!important;margin:0 0 22px;line-height:1.5}
+#bbLoginGateBtnSlot button{width:100%!important;display:block;background:#2563eb!important;color:#fff!important;border:0!important;border-radius:9px!important;padding:14px 18px!important;font-size:16px!important;font-weight:700;cursor:pointer;margin:0!important;white-space:normal!important}
+#bbLoginGateBtnSlot button:hover{background:#1d4ed8!important}
+.bb-gate-contact{font-size:13px;color:#777!important;margin:20px 0 0;line-height:1.6}
+.bb-gate-contact a{color:#2563eb!important;text-decoration:none}
+.bb-gate-skip{display:block;margin:14px auto 0;background:none!important;border:0;color:#2563eb!important;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px}
+@media(max-width:520px){.bb-gate-card{padding:28px 22px 22px}.bb-gate-card h2{font-size:21px}}
+</style><div id="bbLoginGate" role="dialog" aria-label="Log in to BizBondhu"><div class="bb-gate-card"><div id="bbGateLogoSlot"></div><p class="bb-gate-brand">PROMOSIBD</p><h2>Log in to BizBondhu</h2><p class="bb-gate-sub">আপনার ব্যবসার BizBondhu dashboard-এ যেতে Google দিয়ে login করুন।</p><div id="bbLoginGateBtnSlot"></div><p class="bb-gate-contact">যোগাযোগ: <a href="tel:+8801876192797">01876192797</a> (call/SMS/WhatsApp) · <a href="mailto:promosibd@gmail.com">promosibd@gmail.com</a></p><button type="button" class="bb-gate-skip" id="bbGateSkip">Login ছাড়া local mode-এ দেখুন</button></div></div><script>/*login-card wiring: move existing button, observe auth UI only*/
+(function(){var gate=document.getElementById('bbLoginGate'),slot=document.getElementById('bbLoginGateBtnSlot'),btn=document.getElementById('bbLoginBtn'),who=document.getElementById('bbWho'),out=document.getElementById('bbLogoutBtn'),skip=document.getElementById('bbGateSkip'),dismissed=false,home=btn?btn.parentNode:null,homeNext=btn?btn.nextSibling:null;
+var logo=document.querySelector('header.bb-top img');if(logo){var c=logo.cloneNode();c.className='bb-gate-logo';c.removeAttribute('style');document.getElementById('bbGateLogoSlot').appendChild(c)}
+if(btn&&slot)slot.appendChild(btn);
+function loggedIn(){return (who&&/Login:|👤/.test(who.textContent||''))||(out&&out.style.display!=='none'&&!out.classList.contains('hidden')&&out.offsetParent!==null)}
+function sync(){if(!gate)return;if(loggedIn()){gate.classList.add('bb-gate-hide');dismissed=false}else if(!dismissed)gate.classList.remove('bb-gate-hide')}
+if(skip)skip.onclick=function(){dismissed=true;gate.classList.add('bb-gate-hide');if(btn&&home)home.insertBefore(btn,homeNext)};
+if(window.MutationObserver){var mo=new MutationObserver(sync);[who,out,btn].forEach(function(n){if(n)mo.observe(n,{attributes:true,childList:true,characterData:true,subtree:true})})}
+sync();setTimeout(sync,800);setTimeout(sync,2500);
+})();
+</script></body></html>
