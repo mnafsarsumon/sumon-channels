@@ -796,34 +796,92 @@ function maybeShowMigrate(){
   if(src&&!done){btn.style.display="";btn.textContent="⬆️ Local data server-এ তুলুন ("+localCount(src)+"টা)"}
   else btn.style.display="none";
 }
+/* upload fix 27 Dec 2026: toast + disable + dedupe + error reason */
+function bbToast(msg,ok){
+  var t=el("bbToast");
+  if(!t){t=document.createElement("div");t.id="bbToast";
+    t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:14px 20px;border-radius:14px;font-weight:bold;font-size:16px;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);text-align:center";
+    document.body.appendChild(t);}
+  t.textContent=msg;t.style.background=ok?"#15803d":"#b91c1c";t.style.display="block";
+  clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},6000);
+}
+window.bbToast=bbToast;
+var _addKnowledge=window.addKnowledge;
+if(typeof _addKnowledge==="function"){
+  window.addKnowledge=function(){
+    var btn=document.querySelector('button[onclick="addKnowledge()"]');
+    var label=btn?btn.textContent:"";
+    if(btn){btn.disabled=true;btn.textContent="Saving...";}
+    try{_addKnowledge();}finally{
+      var done=function(){if(btn){btn.disabled=false;btn.textContent=label;}
+        bbToast(BB.mode==="server"?"✅ Server-e save hoyeche":"✅ Local-e save hoyeche (login korle server-e jabe)",true);};
+      if(BB.mode==="server"&&window.bbSync){setTimeout(function(){bbSync().then(done,done)},700);}
+      else setTimeout(done,400);
+    }
+  };
+}
 window.bbMigrate=function(){
-  var src=migrateSource();if(!src||BB.mode!=="server")return;
-  if(!confirm("Local-এর "+localCount(src)+"টা data server-এ তোলা হবে (balance আর purchase বাদে)। একবারই করুন — আবার করলে duplicate হবে।"))return;
-  setStatus("⏳ Local data তোলা হচ্ছে…");
-  var chain=Promise.resolve(),ok=0,fail=0;
+  var src=migrateSource(),btn=el("bbMigrateBtn");
+  if(!src){bbToast("⚠️ Upload korar moto local data nai",false);return}
+  if(BB.mode!=="server"){bbToast("⚠️ Age login korun — server mode chara upload hobe na",false);return}
+  if(btn&&btn.disabled)return;
+  if(!confirm("Local-er "+localCount(src)+"ta data server-e tola hobe (balance ar purchase bade). Server-e age thekei thakle duplicate skip hobe."))return;
+  var label=btn?btn.textContent:"";
+  if(btn){btn.disabled=true;btn.textContent="Uploading...";btn.style.opacity=".65";}
+  setStatus("⏳ Local data tola hocche…");
+  var ok=0,skip=0,fail=0,firstErr="";
+  var chain=Promise.resolve();
   ORDER.forEach(function(n){
-    if(n==="purchases")return; /* stock linkage — re-enter purchases after stock is on server */
-    (src[n]||[]).forEach(function(r){
-      if(n==="takeovers"&&r.mode!=="human")return; /* finished takeover = history only */
-      chain=chain.then(function(){
-        var c=COLS[n],p=c.create?c.create(r):bbApi(c.path,"POST",c.to(r));
-        return p.then(function(d){
-          var extra=Promise.resolve();
-          if(n==="comments"&&d&&d.id){
-            if(r.reply)extra=bbApi("/api/biz/comments/reply","POST",{id:d.id,reply:r.reply});
-            else if(r.status&&r.status!=="উত্তর বাকি")
-              extra=bbApi("/api/biz/comments/status","POST",{id:d.id,status:CMAP[r.status]||r.status});
-          }
-          return extra.then(function(){ok++});
-        }).catch(function(){fail++});
-      });
+    if(n==="purchases")return;
+    var rows=(src[n]||[]).filter(function(r){return !(n==="takeovers"&&r.mode!=="human")});
+    if(!rows.length)return;
+    chain=chain.then(function(){
+      var c=COLS[n];
+      return bbApi(c.path).then(function(d){
+        var serverRows=d[c.key]||[];
+        var sigs={};
+        serverRows.forEach(function(sr){try{sigs[JSON.stringify(c.to(c.from(sr)))]=1}catch(e){}});
+        var inner=Promise.resolve();
+        rows.forEach(function(r){
+          inner=inner.then(function(){
+            var sig;try{sig=JSON.stringify(c.to(r))}catch(e){sig=""}
+            if(sig&&sigs[sig]){skip++;return}
+            var p=c.create?c.create(r):bbApi(c.path,"POST",c.to(r));
+            return p.then(function(dd){
+              if(sig)sigs[sig]=1;
+              var extra=Promise.resolve();
+              if(n==="comments"&&dd&&dd.id){
+                if(r.reply)extra=bbApi("/api/biz/comments/reply","POST",{id:dd.id,reply:r.reply});
+                else if(r.status&&r.status!=="উত্তর বাকি")
+                  extra=bbApi("/api/biz/comments/status","POST",{id:dd.id,status:CMAP[r.status]||r.status});
+              }
+              return extra.then(function(){ok++});
+            }).catch(function(e){fail++;if(!firstErr)firstErr=n+": "+e.message});
+          });
+        });
+        return inner;
+      }).catch(function(e){fail+=rows.length;if(!firstErr)firstErr=n+" check: "+e.message});
     });
   });
   chain.then(function(){
-    if(BB.user&&fail===0)localStorage.setItem("bb_migrated_"+BB.user.email,"1");
-    setStatus("✅ Local data তোলা শেষ: "+ok+"টা উঠেছে"+(fail?", "+fail+"টা হয়নি":""));
-    return bbLoad();
-  }).catch(function(e){setStatus("⚠️ Migration-এ সমস্যা: "+e.message)});
+    if(btn){btn.disabled=false;btn.style.opacity="";}
+    if(fail===0){
+      if(BB.user)localStorage.setItem("bb_migrated_"+BB.user.email,"1");
+      localStorage.removeItem("bb_backup_pre_server");BB.preLocal=null;
+      if(btn)btn.style.display="none";
+      bbToast("✅ Server-e save hoyeche — "+ok+"ta utheche"+(skip?", "+skip+"ta duplicate skip":""),true);
+      setStatus("✅ Local data tola sesh: "+ok+"ta, duplicate skip "+skip+"ta");
+      return bbLoad().then(function(){bbToast("✅ Server-e save hoyeche — "+ok+"ta utheche"+(skip?", "+skip+"ta duplicate skip":""),true);maybeShowMigrate();});
+    }else{
+      if(btn)btn.textContent=label;
+      bbToast("⚠️ Upload hoyni: "+fail+"ta fail — "+firstErr+" (abar click korun, duplicate hobe na)",false);
+      setStatus("⚠️ Migration fail: "+ok+"ta utheche, "+skip+"ta skip, "+fail+"ta hoyni — "+firstErr);
+    }
+  }).catch(function(e){
+    if(btn){btn.disabled=false;btn.style.opacity="";btn.textContent=label;}
+    bbToast("⚠️ Upload hoyni: "+e.message,false);
+    setStatus("⚠️ Migration-e somossa: "+e.message);
+  });
 };
 
 /* ---------- auth UI ---------- */
